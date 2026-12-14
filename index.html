@@ -193,7 +193,6 @@ var localDb={doc:ldoc,collection:function(p){return lcoll(p)}};
 function seedIfNew(){if(!LS.getItem(PFX+'meta/init'))LS.setItem(PFX+'meta/init',JSON.stringify({t:Date.now()}));migratePlan2()}
 function exportData(){return {app:'fitko',v:1,planv:2,exported:new Date().toISOString(),days:S.days,state:S.state,workouts:S.workouts}}
 function bkAge(){return S.bk&&S.bk.t?Math.floor((Date.now()-S.bk.t)/86400000):null}
-function bkDue(){if(!S.workouts.length)return false;if(!S.bk||!S.bk.t)return true;return bkAge()>=14&&S.workouts.length>(S.bk.n||0)}
 
 var S={bk:null,db:null,ready:false,err:null,slow:false,days:[],state:{},workouts:[],view:{n:'home'}};
 
@@ -302,7 +301,6 @@ function vHome(){
       if(sg)h+='<div class="list">'+sg+'</div>';
     }
   }
-  if(bkDue())h+='<div class="list"><div class="row"><div class="grow"><div class="name">Zálohuj si dáta</div><div class="foot">'+(bkAge()==null?'História je zatiaľ len v tomto telefóne.':'Posledná záloha pred '+bkAge()+' dňami.')+'</div></div><button class="pill" data-a="bkSheet" style="min-height:44px;padding:0 16px">Zálohovať</button></div></div>';
   h+='<div class="tiles"><div><b>'+m.cnt+'</b><span class="foot">'+pl(m.cnt,'tréning','tréningy','tréningov')+' v '+ML[m.m]+'</span></div><div><b>'+(m.cnt?m.avg+' min':'–')+'</b><span class="foot">priemerná dĺžka</span></div></div>';
   return h;
 }
@@ -335,7 +333,7 @@ function vEx(i){
     (sg?'<div class="sug"><div><b>Pripravený na '+esc(sg.text)+'</b><span>3× po sebe si dal '+esc(sg.was)+'</span></div><button data-a="useSug">Použiť</button></div>':'')+
     '<div class="list">'+(x.w!=null?stepper('w',x.wl||(x.bar?'Váha (tyč +)':'Váha'),(x.w===0?'?':num(x.w))+' kg'):'')+(x.w2!=null?stepper('w2',x.w2l||'Váha 2',num(x.w2)+' kg'):'')+stepper('reps','Opakovania',String(x.reps))+stepper('sets','Počet sérií',String(x.sets))+'</div>'+
     (x.note?'<div class="foot" style="padding:0 4px">Poznámka: '+esc(x.note)+'</div>':'')+
-    '<div class="card" style="padding:18px 16px"><div class="between" style="align-items:baseline"><span style="font-size:17px;font-weight:600">Série</span><span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div>'+(x.done>0?'<button class="link sm" data-a="untick" style="text-align:center;padding:0;min-height:44px">Vrátiť sériu</button>':'')+'</div>'+
+    '<div class="card" style="padding:18px 16px"><div class="between" style="align-items:baseline"><span style="font-size:17px;font-weight:600">Série</span><span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div>'+(x.done<x.sets?'<button class="btn s2" data-a="tickAll" style="padding:13px">Všetky série hotové</button>':'')+(x.done>0?'<button class="link sm" data-a="untick" style="text-align:center;padding:0;min-height:44px">Vrátiť sériu</button>':'')+'</div>'+
     '<div class="list" style="padding:6px 16px"><div class="between" style="padding:10px 0 8px"><span class="cap">Naposledy</span></div>'+hist+'</div>'+
     '<div class="ctabar"><div>'+nxt+cta+'</div></div>';
 }
@@ -422,6 +420,7 @@ var A={
   setNext:function(d){S.state.next=d.id;saveState();closeSheet();render()},
   start:function(){var d=nextDay();if(!d||!d.ex.length)return;S.state.next=d.id;S.state.active={dayId:d.id,dayName:d.name,start:Date.now(),items:d.ex.map(function(e){return activeItem(e,d.id)})};saveState();go({n:'workout'})},
   tick:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done++;saveState();render()}},
+  tickAll:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done=x.sets;saveState();render()}},
   untick:function(){var x=S.state.active.items[S.view.i];if(x.done>0){x.done--;saveState();render()}},
   step:function(d){var x=S.state.active.items[S.view.i],f=d.f,dir=+d.d;if(f==='reps')x.reps=Math.max(1,x.reps+dir);else if(f==='sets'){var ns=Math.min(12,Math.max(1,x.sets+dir));if(ns<x.done){toast('Túto sériu už máš odfajknutú. Najprv ju vráť.');return}x.sets=ns}else x[f]=Math.max(0,Math.round((x[f]+dir*(x.step||2.5))*100)/100);saveState();render()},
   type:function(d){var x=S.state.active.items[S.view.i],f=d.f;sheet('<h2>'+(f==='reps'?'Opakovania':f==='sets'?'Série':'Presná váha v kg')+'</h2>'+fld('f_val',f==='reps'?'Počet opakovaní':f==='sets'?'Počet sérií':'Váha v kg',x[f],'number',' data-focus="1"')+'<button class="btn" data-a="typeOk" data-f="'+f+'">Uložiť</button><button class="btn s2" data-a="close">Zrušiť</button>')},
