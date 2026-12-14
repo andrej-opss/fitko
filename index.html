@@ -25,6 +25,9 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 #app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 20px 24px;display:flex;flex-direction:column;gap:16px}
 #app.tab{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #app.cta{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+#app.cta2{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
+.nxt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;background:var(--s1);border:1.5px solid #4A5A1A;border-radius:18px;padding:8px 14px}
+.nxt .tile{width:40px;height:40px;font-size:20px}
 .cap{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--t2);text-transform:uppercase}
 .sub{font-size:15px;color:var(--t2)}
 .foot{font-size:13px;line-height:1.4;color:var(--t2)}
@@ -105,7 +108,7 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 .chk input{width:22px;height:22px;accent-color:#C6F135}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 0;border-bottom:1px solid var(--sep);font-size:17px}
 .opt:last-child{border-bottom:0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:30;background:#F5F6F7;color:#0E0F11;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(210px + env(safe-area-inset-bottom));z-index:30;background:#F5F6F7;color:#0E0F11;font-size:14px;font-weight:600;padding:10px 16px;border-radius:999px;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -136,7 +139,7 @@ function ico(d){return '<svg width="24" height="24" viewBox="0 0 24 24" fill="no
 
 /* ---------- úložisko v telefóne ---------- */
 var LS=window.localStorage,PFX='fitko/';
-var SEED={"days/d1":{"name":"Day 1 — Chest + Triceps","order":1,"ex":[{"id":"e1","name":"Bench Press","emoji":"🏋️","sets":4,"reps":8,"w":55,"step":2.5},{"id":"e2","name":"Incline Dumbbell Press","emoji":"📐","sets":4,"reps":8,"w":17.5,"step":2.5},{"id":"e3","name":"Cable Fly","emoji":"🦋","sets":3,"reps":10,"w":15,"step":2.5,"note":"40pc"},{"id":"e4","name":"Overhead Triceps Extension","emoji":"💪","sets":4,"reps":8,"w":20,"step":2.5},{"id":"e5","name":"Triceps Rope Pushdown","emoji":"🪢","sets":4,"reps":8,"w":25,"step":2.5},{"id":"e6","name":"Dips","emoji":"🤸","sets":4,"reps":10}]},"days/d2":{"name":"Day 2 — Back + Biceps","order":2,"ex":[{"id":"e1","name":"Lat Pulldown na široko","emoji":"⬇️","sets":4,"reps":8,"w":45,"step":5},{"id":"e2","name":"Barbell Row","emoji":"🚣","sets":4,"reps":8,"w":15,"bar":true,"step":2.5},{"id":"e3","name":"Seated Cable Row","emoji":"🚣","sets":4,"reps":8,"w":35,"step":2.5},{"id":"e4","name":"Reverse Pec Deck","emoji":"🔄","sets":3,"reps":10,"w":33,"step":7},{"id":"e5","name":"Barbell Curl","emoji":"💪","sets":4,"reps":8,"w":20,"step":2.5,"note":"20 kg tyč"},{"id":"e6","name":"Hammer Curl","emoji":"🔨","sets":4,"reps":8,"w":7.5,"step":2.5}]},"days/d3":{"name":"Day 3 — Legs + Shoulders","order":3,"ex":[{"id":"e1","name":"Squat","emoji":"🦵","sets":4,"reps":8,"w":40,"bar":true,"step":2.5},{"id":"e2","name":"Leg Extension","emoji":"🦵","sets":3,"reps":12,"w":33,"step":7},{"id":"e3","name":"Leg Curl","emoji":"🦵","sets":3,"reps":12,"w":33,"step":7},{"id":"e4","name":"Calf Raise","emoji":"🦶","sets":3,"reps":12,"w":30,"step":2.5},{"id":"e5","name":"Overhead Press","emoji":"🙌","sets":4,"reps":8,"w":12.5,"step":2.5},{"id":"e6","name":"Lateral Raises","emoji":"↔️","sets":4,"reps":8,"w":8,"step":2},{"id":"e7","name":"Cable Lateral Raises","emoji":"↔️","sets":4,"reps":8,"w":5,"step":2.5}]},"days/d4":{"name":"Day 4 — Shoulders + Chest + Arms","order":4,"ex":[{"id":"e1","name":"Overhead Press","emoji":"🙌","sets":4,"reps":8,"w":12.5,"step":2.5},{"id":"e2","name":"Lateral Raises","emoji":"↔️","sets":4,"reps":8,"w":8,"step":2},{"id":"e3","name":"Reverse Pec Deck","emoji":"🔄","sets":3,"reps":10,"w":33,"step":7},{"id":"e4","name":"Incline Dumbbell Press","emoji":"📐","sets":3,"reps":12,"w":12.5,"step":2.5},{"id":"e5","name":"EZ Curl + Triceps Ext","emoji":"🔁","sets":3,"reps":10,"w":10,"bar":true,"w2":25,"wl":"EZ Curl (tyč +)","w2l":"Triceps Ext","step":2.5}]},"state/main":{"next":"d1"}};
+var SEED={"days/d1":{"name":"Day 1 — Chest + Triceps","order":1,"ex":[{"id":"e1","name":"Bench Press","emoji":"🏋️","sets":4,"reps":8,"w":55,"step":2.5},{"id":"e2","name":"Incline Dumbbell Press","emoji":"📐","sets":4,"reps":8,"w":17.5,"step":2.5},{"id":"e3","name":"Cable Fly","emoji":"🦋","sets":3,"reps":10,"w":15,"step":2.5,"note":"40pc"},{"id":"e4","name":"Overhead Triceps Extension","emoji":"💪","sets":4,"reps":8,"w":20,"step":2.5},{"id":"e5","name":"Triceps Rope Pushdown","emoji":"🪢","sets":4,"reps":8,"w":25,"step":2.5},{"id":"e6","name":"Dips","emoji":"🤸","sets":4,"reps":10}]},"days/d2":{"name":"Day 2 — Back + Biceps","order":2,"ex":[{"id":"e1","name":"Lat Pulldown na široko","emoji":"⬇️","sets":4,"reps":8,"w":45,"step":5},{"id":"e2","name":"Barbell Row","emoji":"🚣","sets":4,"reps":8,"w":15,"bar":true,"step":2.5},{"id":"e3","name":"Seated Cable Row","emoji":"🚣","sets":4,"reps":8,"w":35,"step":2.5},{"id":"e4","name":"Reverse Pec Deck","emoji":"🔄","sets":3,"reps":10,"w":33,"step":7},{"id":"e5","name":"Barbell Curl","emoji":"💪","sets":4,"reps":8,"w":20,"step":2.5,"note":"20 kg tyč"},{"id":"e6","name":"Hammer Curl","emoji":"🔨","sets":4,"reps":8,"w":7.5,"step":2.5}]},"days/d3":{"name":"Day 3 — Legs + Shoulders","order":3,"ex":[{"id":"e1","name":"Squat","emoji":"🦵","sets":4,"reps":8,"w":40,"bar":true,"step":2.5},{"id":"e2","name":"Leg Extension","emoji":"🦵","sets":3,"reps":12,"w":33,"step":7},{"id":"e3","name":"Leg Curl","emoji":"🦵","sets":3,"reps":12,"w":33,"step":7},{"id":"e4","name":"Calf Raise","emoji":"🦶","sets":3,"reps":12,"w":30,"step":2.5},{"id":"e5","name":"Overhead Press","emoji":"🙌","sets":4,"reps":8,"w":12.5,"step":2.5},{"id":"e6","name":"Lateral Raises","emoji":"↔️","sets":4,"reps":8,"w":8,"step":2},{"id":"e7","name":"Cable Lateral Raises","emoji":"↔️","sets":4,"reps":8,"w":5,"step":2.5}]},"state/main":{"next":"d1"}};
 function lsnap(path){var raw=LS.getItem(PFX+path),d=raw==null?undefined:JSON.parse(raw);return {id:path.split('/').pop(),exists:d!==undefined,data:function(){return d},metadata:{fromCache:false}}}
 function ldoc(path){return {id:path.split('/').pop(),path:path,
   get:function(){return Promise.resolve(lsnap(path))},
@@ -231,7 +234,7 @@ function render(){
   else if(v.n==='planDay'){h=vPlanDay(v.id);cls=''}
   else if(v.n==='hist'){h=vHist(v);cls=''}
   else if(v.n==='workout'){h=vWorkout();cls='cta'}
-  else if(v.n==='ex'){h=vEx(v.i);cls='cta'}
+  else if(v.n==='ex'){h=vEx(v.i);cls='cta2'}
   else if(v.n==='done'){h=vDone(v.id);cls='cta'}
   app.className=cls;app.innerHTML=h;
   var key=v.n+(v.i!=null?v.i:'')+(v.id||'')+(v.key||'');
@@ -284,18 +287,20 @@ function vEx(i){
   l.forEach(function(r){hist+='<div class="hrow"><span>'+dshort(r.end)+'</span><span>'+esc(fmtW(r))+' × '+r.reps+'</span></div>'});
   if(!l.length)hist='<div class="hrow"><span>Zatiaľ žiadny záznam</span><span></span></div>';
   var nx=-1;for(var j=1;j<=a.items.length;j++){var k=(i+j)%a.items.length;if(k!==i&&a.items[k].done<a.items[k].sets){nx=k;break}}
-  var cta,mini='';
-  if(x.done<x.sets){cta='<button class="btn" data-a="tick">Séria '+(x.done+1)+' hotová</button>';mini=nx>=0?'Potom: '+esc(a.items[nx].name):'Posledný cvik'}
-  else if(nx>=0){cta='<button class="btn" data-a="ex" data-i="'+nx+'">Ďalší cvik: '+esc(a.items[nx].name)+'</button>';mini='Cvik hotový'}
-  else{cta='<button class="btn" data-a="finish">Ukončiť tréning</button>';mini='Všetky cviky hotové'}
+  var cta,nxt;
+  if(x.done<x.sets)cta='<button class="btn" data-a="tick">Séria '+(x.done+1)+' hotová</button>';
+  else if(nx>=0)cta='<button class="btn" data-a="ex" data-i="'+nx+'">Prejsť na ďalší cvik</button>';
+  else cta='<button class="btn" data-a="finish">Ukončiť tréning</button>';
+  if(nx>=0){var n=a.items[nx];nxt='<button class="nxt" data-a="ex" data-i="'+nx+'"><div class="tile" aria-hidden="true">'+esc(n.emoji||'🏋️')+'</div><div class="grow"><div class="cap" style="color:var(--ac)">Ďalší cvik</div><div class="name">'+esc(n.name)+'</div></div><div class="right"><span style="font-size:15px;font-weight:600;white-space:nowrap">'+esc(fmtW(n))+'</span><span class="foot">'+n.sets+' × '+n.reps+'</span></div><span class="chev" aria-hidden="true">›</span></button>'}
+  else nxt='<div class="nxt"><div class="grow"><div class="cap" style="color:var(--ac)">Ďalší cvik</div><div class="name">'+(x.done<x.sets?'Toto je posledný cvik':'Všetky cviky sú hotové')+'</div></div></div>';
   return '<div class="nav"><button class="link" data-a="go" data-v="workout">‹ Tréning</button><button class="link" data-a="swap">Vymeniť cvik</button></div>'+
     '<div style="display:flex;align-items:center;gap:14px"><div class="tile" style="width:56px;height:56px;border-radius:16px;background:var(--s1);font-size:28px" aria-hidden="true">'+esc(x.emoji||'🏋️')+'</div><div style="min-width:0"><h1 style="font-size:26px">'+esc(x.name)+'</h1><div class="sub">'+x.sets+' '+pl(x.sets,'séria','série','sérií')+' × '+x.reps+' opakovaní</div></div></div>'+
     (sg?'<div class="sug"><div><b>Pripravený na '+esc(sg.text)+'</b><span>3× po sebe si dal '+esc(sg.was)+'</span></div><button data-a="useSug">Použiť</button></div>':'')+
-    '<div class="list">'+(x.w!=null?stepper('w',x.wl||(x.bar?'Váha (tyč +)':'Váha'),num(x.w)+' kg'):'')+(x.w2!=null?stepper('w2',x.w2l||'Váha 2',num(x.w2)+' kg'):'')+stepper('reps','Opakovania',String(x.reps))+'</div>'+
+    '<div class="list">'+(x.w!=null?stepper('w',x.wl||(x.bar?'Váha (tyč +)':'Váha'),num(x.w)+' kg'):'')+(x.w2!=null?stepper('w2',x.w2l||'Váha 2',num(x.w2)+' kg'):'')+stepper('reps','Opakovania',String(x.reps))+stepper('sets','Počet sérií',String(x.sets))+'</div>'+
     (x.note?'<div class="foot" style="padding:0 4px">Poznámka: '+esc(x.note)+'</div>':'')+
-    '<div class="card" style="padding:18px 16px"><div class="between" style="align-items:baseline"><span style="font-size:17px;font-weight:600">Série</span><span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div></div>'+
+    '<div class="card" style="padding:18px 16px"><div class="between" style="align-items:baseline"><span style="font-size:17px;font-weight:600">Série</span><span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div>'+(x.done>0?'<button class="link sm" data-a="untick" style="text-align:center;padding:0;min-height:44px">Vrátiť sériu</button>':'')+'</div>'+
     '<div class="list" style="padding:6px 16px"><div class="between" style="padding:10px 0 8px"><span class="cap">Naposledy</span></div>'+hist+'</div>'+
-    '<div class="ctabar"><div><div class="mini"><span>'+mini+'</span>'+(x.done>0?'<button data-a="untick">Vrátiť sériu</button>':'')+'</div>'+cta+'</div></div>';
+    '<div class="ctabar"><div>'+nxt+cta+'</div></div>';
 }
 function vDone(id){
   var w=S.workouts.find(function(o){return o.id===id});if(!w)return '<div class="center">Tréning sa nenašiel.</div><div class="ctabar"><div><button class="btn" data-a="tab" data-v="home">Zavrieť</button></div></div>';
@@ -381,9 +386,9 @@ var A={
   start:function(){var d=nextDay();if(!d||!d.ex.length)return;S.state.next=d.id;S.state.active={dayId:d.id,dayName:d.name,start:Date.now(),items:d.ex.map(function(e){return activeItem(e,d.id)})};saveState();go({n:'workout'})},
   tick:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done++;saveState();render()}},
   untick:function(){var x=S.state.active.items[S.view.i];if(x.done>0){x.done--;saveState();render()}},
-  step:function(d){var x=S.state.active.items[S.view.i],f=d.f,dir=+d.d;if(f==='reps')x.reps=Math.max(1,x.reps+dir);else x[f]=Math.max(0,Math.round((x[f]+dir*(x.step||2.5))*100)/100);saveState();render()},
-  type:function(d){var x=S.state.active.items[S.view.i],f=d.f;sheet('<h2>'+(f==='reps'?'Opakovania':'Presná váha v kg')+'</h2>'+fld('f_val',f==='reps'?'Počet opakovaní':'Váha v kg',x[f],'number',' data-focus="1"')+'<button class="btn" data-a="typeOk" data-f="'+f+'">Uložiť</button><button class="btn s2" data-a="close">Zrušiť</button>')},
-  typeOk:function(d){var v=gn('f_val');if(v==null||v<0){toast('Zadaj číslo.');return}var x=S.state.active.items[S.view.i];x[d.f]=d.f==='reps'?Math.max(1,Math.round(v)):v;saveState();closeSheet();render()},
+  step:function(d){var x=S.state.active.items[S.view.i],f=d.f,dir=+d.d;if(f==='reps')x.reps=Math.max(1,x.reps+dir);else if(f==='sets'){var ns=Math.min(12,Math.max(1,x.sets+dir));if(ns<x.done){toast('Túto sériu už máš odfajknutú. Najprv ju vráť.');return}x.sets=ns}else x[f]=Math.max(0,Math.round((x[f]+dir*(x.step||2.5))*100)/100);saveState();render()},
+  type:function(d){var x=S.state.active.items[S.view.i],f=d.f;sheet('<h2>'+(f==='reps'?'Opakovania':f==='sets'?'Série':'Presná váha v kg')+'</h2>'+fld('f_val',f==='reps'?'Počet opakovaní':f==='sets'?'Počet sérií':'Váha v kg',x[f],'number',' data-focus="1"')+'<button class="btn" data-a="typeOk" data-f="'+f+'">Uložiť</button><button class="btn s2" data-a="close">Zrušiť</button>')},
+  typeOk:function(d){var v=gn('f_val');if(v==null||v<0){toast('Zadaj číslo.');return}var x=S.state.active.items[S.view.i];if(d.f==='sets')x.sets=Math.min(12,Math.max(1,x.done,Math.round(v)));else x[d.f]=d.f==='reps'?Math.max(1,Math.round(v)):v;saveState();closeSheet();render()},
   useSug:function(){var x=S.state.active.items[S.view.i],s=suggest(x,x.key);if(!s)return;if(s.w!=null)x.w=s.w;else x.reps=s.reps;saveState();render()},
   swap:function(){var x=S.state.active.items[S.view.i];sheet(exForm({name:'',sets:x.sets,reps:x.reps,w:null,step:2.5},'Vymeniť cvik na dnes',{act:'swapOk',yes:'Vymeniť',focus:true})+'<div class="foot">Plán sa nezmení. Náhradný cvik má vlastnú históriu.</div>')},
   swapOk:function(){var e=readEx({});if(!e)return;var a=S.state.active;a.items[S.view.i]=withPrev(activeItem(e,a.dayId,true));saveState();closeSheet();render()},
@@ -397,7 +402,7 @@ var A={
     var a=S.state.active,end=Date.now(),items=[];
     a.items.forEach(function(x){if(x.done>0)items.push({key:x.key,name:x.name,emoji:x.emoji,sets:x.sets,done:x.done,reps:x.reps,w:x.w,bar:x.bar,w2:x.w2,pw:x.pw,pr:x.pr,pw2:x.pw2,up:isUp(x),temp:x.temp})});
     var doc={dayId:a.dayId,dayName:a.dayName,start:a.start,end:end,min:Math.max(1,Math.round((end-a.start)/60000)),items:items};
-    var d=dayById(a.dayId);if(d){var ch=false;a.items.forEach(function(x){if(x.temp||!x.done)return;var e=d.ex.find(function(o){return o.id===x.id});if(e&&(!same(e.w,x.w)||!same(e.w2,x.w2)||e.reps!==x.reps)){e.w=x.w;e.w2=x.w2;e.reps=x.reps;ch=true}});if(ch)saveDay(d)}
+    var d=dayById(a.dayId);if(d){var ch=false;a.items.forEach(function(x){if(x.temp||!x.done)return;var e=d.ex.find(function(o){return o.id===x.id});if(e&&(!same(e.w,x.w)||!same(e.w2,x.w2)||e.reps!==x.reps||e.sets!==x.sets)){e.w=x.w;e.w2=x.w2;e.reps=x.reps;e.sets=x.sets;ch=true}});if(ch)saveDay(d)}
     var ref=S.db.collection('workouts').doc(),body=clean(doc);
     write('workouts/'+ref.id,function(){return ref.set(body)});
     var mem=clone(body);mem.id=ref.id;S.workouts.unshift(mem);
