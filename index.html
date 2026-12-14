@@ -64,7 +64,8 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tiles>div{background:var(--s1);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px}
 .tiles b{font-size:22px;font-weight:700}
-.emojis{display:flex;gap:8px;flex-wrap:wrap}
+.emojis{display:flex;gap:8px;overflow:hidden}
+.emojis .tile{flex:0 1 44px;min-width:30px}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .srow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--sep);font-size:17px;gap:12px}
 .srow:last-child{border-bottom:0}
