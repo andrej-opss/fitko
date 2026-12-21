@@ -58,7 +58,7 @@ h1{margin:4px 0 0;font-family:'Inter Tight',sans-serif;font-weight:800;font-size
 .empty{background:var(--card);border-radius:16px;padding:22px 16px;color:var(--t2);font-size:15px;line-height:1.45;text-align:center}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));height:54px;padding:0 24px;border-radius:27px;background:var(--yl);border:2px solid var(--tx);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2E2DF;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;width:90px;font-size:11px;font-weight:500;color:var(--t2)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:11px;font-weight:500;color:var(--t2)}
 nav .ic{width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
 nav button.on{color:var(--tx);font-weight:700}
 nav button.on .ic{background:var(--yl)}
@@ -87,6 +87,20 @@ textarea{width:100%;min-height:110px;resize:none;background:var(--field);border:
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));background:var(--tx);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;max-width:90%}
 .viewer{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}
 .viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.vbadge{height:24px;padding:0 9px;border-radius:12px;background:var(--yl);border:1.5px solid var(--tx);font-size:12px;font-weight:700;display:flex;align-items:center}
+.prev{font-size:14px;line-height:1.45;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tbar{display:flex;justify-content:space-between;align-items:center;margin-top:-8px}
+.backbtn{display:flex;align-items:center;gap:2px;font-size:16px;font-weight:500;color:var(--t2);height:44px;margin-left:-6px}
+.pill{height:36px;padding:0 12px;border-radius:18px;background:#fff;border:1px solid var(--bd);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.titlebtn{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;width:100%}
+.ttitle{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.8px;line-height:1.1;overflow-wrap:anywhere}
+.vchip{min-width:48px;font-weight:600}
+.vchip.von{background:var(--yl);border:2px solid var(--tx);font-weight:700}
+.newver{background:transparent;border:1.5px dashed #8C8C88;font-weight:600;display:flex;align-items:center;gap:4px}
+.bigtext{min-height:300px;background:#fff;border:2px solid var(--tx);border-radius:16px;padding:16px;font-size:17px;line-height:1.55}
+.notetext{min-height:96px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;font-size:15px}
+.sr{position:absolute;left:-9999px}
+.tinput{width:100%;height:52px;border-radius:14px;border:2px solid var(--tx);background:var(--field);padding:0 14px;font-size:17px;font-weight:600;outline:none}
 .setup input{width:100%;height:50px;border-radius:12px;border:2px solid var(--tx);background:#fff;padding:0 14px;font-size:16px}
 .sync{font-size:12px;color:var(--t2)}
 </style>
@@ -100,19 +114,24 @@ const LS = {cfg: 'fj.cfg', cache: 'fj.cache'};
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let cfg = get(LS.cfg, null);
-let data = get(LS.cache, {napad: [], feedback: [], uspech: []});
-const ui = {tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', loading: false, error: ''};
+let data = get(LS.cache, {napad: [], feedback: [], uspech: [], tvorba: []});
+if (!data.tvorba) data.tvorba = [];
+const ui = {tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetko', textId: null, ver: 0, loading: false, error: ''};
 const imgCache = {};
 
 const FORMATS = {
   napad: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné']],
-  feedback: [['reel', 'Reel'], ['karusel', 'Karusel'], ['vseobecne', 'Všeobecné']]
+  feedback: [['reel', 'Reel'], ['karusel', 'Karusel'], ['vseobecne', 'Všeobecné']],
+  tvorba: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné']]
 };
 const FNAME = {reel: 'Reel', karusel: 'Karusel', ine: 'Iné', vseobecne: 'Všeobecné'};
 
 const IC = {
   napad: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
   feedback: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  tvorba: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  back: '<path d="M15 18l-6-6 6-6"/>',
   uspech: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -149,7 +168,7 @@ async function refresh(quiet) {
   ui.loading = true; if (!quiet) render();
   try {
     const j = await api({action: 'list'});
-    data = j.data; put(LS.cache, data); ui.error = '';
+    data = j.data; if (!data.tvorba) data.tvorba = []; put(LS.cache, data); ui.error = '';
   } catch (e) { ui.error = 'Nepodarilo sa načítať: ' + e.message; }
   ui.loading = false; render();
 }
@@ -162,12 +181,14 @@ function render() {
   if (t === 'napad') h = viewNapady();
   if (t === 'feedback') h = viewFeedback();
   if (t === 'uspech') h = viewUspechy();
+  if (t === 'tvorba') h = ui.textId ? viewText() : viewTvorba();
   if (ui.error) h += `<div class="empty">${esc(ui.error)}<br><button class="link" data-act="retry" style="color:#111;font-weight:700">Skúsiť znova</button></div>`;
   $('#app').innerHTML = h;
   let chrome = $('#chrome');
   if (!chrome) { chrome = document.createElement('div'); chrome.id = 'chrome'; document.body.appendChild(chrome); }
-  chrome.innerHTML = `<button class="fab" data-act="new">${svg('plus', 20, 2.6)}Zapísať</button>
-  <nav>${[['napad', 'Nápady'], ['feedback', 'Feedback'], ['uspech', 'Úspechy']].map(([k, n]) =>
+  if (t === 'tvorba' && ui.textId) { chrome.innerHTML = ''; bindText(); return; }
+  chrome.innerHTML = `<button class="fab" data-act="${t === 'tvorba' ? 'newtext' : 'new'}">${svg('plus', 20, 2.6)}${t === 'tvorba' ? 'Nový text' : 'Zapísať'}</button>
+  <nav>${[['napad', 'Nápady'], ['tvorba', 'Tvorba'], ['feedback', 'Feedback'], ['uspech', 'Úspechy']].map(([k, n]) =>
     `<button class="${t === k ? 'on' : ''}" data-tab="${k}" aria-current="${t === k ? 'page' : 'false'}"><span class="ic">${svg(k)}</span>${n}</button>`).join('')}</nav>`;
   if (t === 'uspech') loadShots();
 }
@@ -234,6 +255,104 @@ function viewUspechy() {
     </button>`).join('')}</div>`;
 }
 
+// ---------- tvorba: texty s verziami ----------
+const sortUpd = a => [...a].sort((x, y) => String(y.updated || y.created).localeCompare(String(x.updated || x.created)));
+const curText = () => data.tvorba.find(x => x.id === ui.textId);
+
+function viewTvorba() {
+  const f = ui.fTvorba;
+  const all = sortUpd(data.tvorba).filter(x => f === 'vsetko' || x.format === f);
+  let h = head('Texty k videám a karuselom', 'Tvorba') + chips('fTvorba', FORMATS.tvorba);
+  if (!all.length) return h + `<div class="empty">${data.tvorba.length ? 'V tomto formáte zatiaľ nič.' : 'Zatiaľ žiadny text. Ťukni na Nový text.'}</div>`;
+  return h + `<div class="stack">${all.map(x => {
+    const vs = x.versions || [], last = vs[vs.length - 1] || {};
+    const prev = (last.text || '').trim().replace(/\s+/g, ' ');
+    return `<button class="card" data-open="${esc(x.id)}">
+      <span style="display:flex;justify-content:space-between;align-items:center;width:100%">
+        ${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : '<span></span>'}
+        <span class="vbadge">V${vs.length || 1}</span></span>
+      <span style="font-size:17px;font-weight:700;line-height:1.3">${esc(x.title || 'Bez názvu')}</span>
+      ${prev ? `<span class="prev">${esc(prev)}</span>` : ''}
+      <span class="meta">Naposledy ${esc(x.updatedBy || x.author)} · ${when(x.updated || x.created)}</span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+function viewText() {
+  const x = curText();
+  if (!x) { ui.textId = null; return viewTvorba(); }
+  const vs = x.versions && x.versions.length ? x.versions : [{text: '', note: ''}];
+  if (ui.ver >= vs.length) ui.ver = vs.length - 1;
+  const v = vs[ui.ver];
+  return `<div class="tbar">
+      <button class="backbtn" data-act="closetext">${svg('back', 22)}Tvorba</button>
+      <span style="display:flex;align-items:center;gap:10px"><span class="sync" id="st">${textState.text}</span>
+      <button class="pill" data-act="copy">${svg('copy', 16)}Kopírovať</button></span>
+    </div>
+    <button class="titlebtn" data-act="editmeta" aria-label="Upraviť názov a formát">
+      ${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}
+      <span class="ttitle">${esc(x.title || 'Bez názvu')}</span></button>
+    <div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${vs.map((_, i) =>
+      `<button class="chip vchip ${i === ui.ver ? 'von' : ''}" data-ver="${i}">V${i + 1}</button>`).join('')}
+      <button class="chip newver" data-act="newver">${svg('plus', 16, 2.4)}Nová verzia</button></div>
+    <div class="stack" style="gap:6px">
+      <div class="meta">V${ui.ver + 1} · ${esc(v.author || x.author)} · ${when(v.at || x.created)}</div>
+      <label for="vt" class="sr">Text verzie V${ui.ver + 1}</label>
+      <textarea id="vt" class="bigtext" placeholder="Píš alebo nadiktuj text…">${esc(v.text)}</textarea>
+      <div class="hint">${svg('mic', 16)}Diktovanie: mikrofón na klávesnici</div>
+    </div>
+    <div class="stack" style="gap:6px">
+      <label for="vn" class="lbl" style="color:#111;font-weight:700">Poznámky k V${ui.ver + 1}</label>
+      <textarea id="vn" class="notetext" placeholder="Čo tu nesedí, čo skúsiť inak…">${esc(v.note)}</textarea>
+    </div>`;
+}
+
+const textState = {text: '', timer: null, dirty: false, saving: null};
+function setState(t) { textState.text = t; const el = $('#st'); if (el) el.textContent = t; }
+function bindText() {
+  const x = curText(); if (!x) return;
+  ['vt', 'vn'].forEach(idn => {
+    const el = $('#' + idn); if (!el) return;
+    el.addEventListener('input', () => {
+      const v = x.versions[ui.ver]; if (!v) return;
+      if (idn === 'vt') v.text = el.value; else v.note = el.value;
+      textState.dirty = true; setState('Ukladám…');
+      clearTimeout(textState.timer); textState.timer = setTimeout(flushText, 1200);
+    });
+  });
+}
+async function flushText() {
+  clearTimeout(textState.timer);
+  if (textState.saving) await textState.saving;
+  if (!textState.dirty) return;
+  const x = curText(); if (!x) return;
+  const vi = ui.ver, v = x.versions[vi]; textState.dirty = false;
+  textState.saving = (async () => {
+    try {
+      const j = await api({action: 'update', type: 'tvorba', id: x.id, version: vi, vText: v.text, vNote: v.note, author: cfg.author});
+      // ponechá rozpísaný text, ak sa medzitým písalo ďalej
+      const keep = textState.dirty ? x.versions : null;
+      Object.assign(x, j.item); if (keep) x.versions = keep;
+      put(LS.cache, data); if (!textState.dirty) setState('Uložené');
+    } catch (e) {
+      textState.dirty = true; setState('Neuložené – skúšam znova');
+      textState.timer = setTimeout(flushText, 4000);
+    }
+  })();
+  await textState.saving; textState.saving = null;
+}
+async function newVersion() {
+  await flushText();
+  const x = curText(); if (!x) return;
+  setState('Ukladám…');
+  try {
+    const j = await api({action: 'update', type: 'tvorba', id: x.id, addVersion: ui.ver, author: cfg.author});
+    Object.assign(x, j.item); put(LS.cache, data);
+    ui.ver = x.versions.length - 1; textState.text = 'Uložené'; render();
+    toast('V' + (ui.ver + 1) + ' – pokračuješ z kópie');
+  } catch (e) { setState(''); toast('Nepodarilo sa: ' + e.message); }
+}
+
 async function loadShots() {
   for (const el of document.querySelectorAll('img[data-img]')) {
     const id = el.dataset.img;
@@ -252,15 +371,18 @@ function closeSheet() { sheet = null; const el = $('#sheet'); if (el) el.remove(
 function drawSheet() {
   let el = $('#sheet');
   if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
-  const s = sheet, isNew = s.mode === 'new';
+  const s = sheet, isNew = s.mode === 'new', isText = s.type === 'tvorba';
   const formats = FORMATS[s.type];
-  el.innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${isNew ? 'Nový zápis' : 'Upraviť'}">
+  const word = isText ? 'text' : 'zápis';
+  el.innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${isNew ? 'Nový ' + word : 'Upraviť'}">
     <div class="grab"></div>
-    <div class="shead"><h2>${isNew ? 'Nový <span class="hl" style="padding:0 4px">zápis</span>' : 'Upraviť'}</h2><button class="link" data-act="close">Zrušiť</button></div>
-    <div class="stack"><label class="lbl" for="zt">Napíš alebo nadiktuj</label>
+    <div class="shead"><h2>${isNew ? `Nový <span class="hl" style="padding:0 4px">${word}</span>` : 'Upraviť'}</h2><button class="link" data-act="close">Zrušiť</button></div>
+    ${isText ? `<div class="stack"><label class="lbl" for="zt">Názov</label>
+      <input id="zt" class="tinput" value="${esc(s.text)}" placeholder="Napr. Umelý vodopád" autocomplete="off"></div>`
+    : `<div class="stack"><label class="lbl" for="zt">Napíš alebo nadiktuj</label>
       <textarea id="zt" rows="4">${esc(s.text)}</textarea>
-      <div class="hint">${svg('mic', 16)}Diktovanie: mikrofón na klávesnici</div></div>
-    ${isNew ? `<div class="stack"><div class="lbl">Čo to je?</div><div class="types">${[['uspech', 'Úspech'], ['napad', 'Nápad'], ['feedback', 'Feedback']].map(([k, n]) =>
+      <div class="hint">${svg('mic', 16)}Diktovanie: mikrofón na klávesnici</div></div>`}
+    ${isNew && !isText ? `<div class="stack"><div class="lbl">Čo to je?</div><div class="types">${[['uspech', 'Úspech'], ['napad', 'Nápad'], ['feedback', 'Feedback']].map(([k, n]) =>
       `<button class="type ${s.type === k ? 'on' : ''}" data-type="${k}">${svg(k, 20)}${n}</button>`).join('')}</div></div>` : ''}
     ${formats ? `<div class="stack"><div class="lbl">Formát</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${formats.map(([k, n]) =>
       `<button class="chip ${s.format === k ? 'on' : ''}" data-format="${k}">${n}</button>`).join('')}</div></div>` : ''}
@@ -270,7 +392,7 @@ function drawSheet() {
       <label class="addimg">${svg('img', 18)}Pridať<input type="file" accept="image/*" multiple hidden id="zf"></label></div></div>` : ''}
     <div class="stack" style="gap:10px">
       ${isNew ? `<div class="who">Zapisuje: ${esc(cfg.author)}</div>` : ''}
-      <button class="save" data-act="save">Uložiť</button>
+      <button class="save" data-act="save">${isNew && isText ? 'Začať písať' : 'Uložiť'}</button>
       ${!isNew ? `<button class="del" data-act="del">Zmazať</button>` : ''}
     </div></div></div>`;
   const ta = $('#zt'); ta.addEventListener('input', () => { sheet.text = ta.value; });
@@ -297,10 +419,24 @@ function shrink(file) {
 
 async function save() {
   const s = sheet; const text = (s.text || '').trim();
-  if (!text) { toast('Najprv niečo napíš'); return; }
+  if (!text) { toast(s.type === 'tvorba' ? 'Daj textu názov' : 'Najprv niečo napíš'); return; }
   if (s.type !== 'uspech' && !s.format) { toast('Vyber formát'); return; }
   const btn = document.querySelector('[data-act="save"]'); btn.disabled = true; btn.textContent = 'Ukladám…';
   try {
+    if (s.type === 'tvorba') {
+      if (s.mode === 'new') {
+        const j = await api({action: 'add', type: 'tvorba', title: text, format: s.format, author: cfg.author});
+        data.tvorba.push(j.item); ui.textId = j.item.id; ui.ver = 0; textState.text = '';
+      } else {
+        const j = await api({action: 'update', type: 'tvorba', id: s.id, title: text, format: s.format, author: cfg.author});
+        const x = curText(); const keep = x && x.versions;
+        data.tvorba = data.tvorba.map(y => y.id === s.id ? j.item : y);
+        if (keep && textState.dirty) curText().versions = keep;
+      }
+      put(LS.cache, data); ui.tab = 'tvorba'; closeSheet(); render();
+      if (s.mode === 'new') { const ta = $('#vt'); if (ta) ta.focus(); }
+      return;
+    }
     if (s.mode === 'new') {
       const j = await api({action: 'add', type: s.type, text, format: s.format || '', author: cfg.author, images: s.add});
       data[s.type].push(j.item);
@@ -318,6 +454,7 @@ async function remove(btn) {
   try {
     await api({action: 'delete', type: s.type, id: s.id});
     data[s.type] = data[s.type].filter(x => x.id !== s.id); put(LS.cache, data);
+    if (s.type === 'tvorba') { ui.textId = null; textState.dirty = false; clearTimeout(textState.timer); }
     closeSheet(); render(); toast('Zmazané');
   } catch (e) { btn.disabled = false; toast('Nezmazalo sa: ' + e.message); }
 }
@@ -361,7 +498,14 @@ document.addEventListener('click', e => {
   if (d.act === 'close' && (e.target === b || b.tagName === 'BUTTON')) return closeSheet();
   if (b.classList.contains('scrim')) return;
   if (d.view && !sheet) { e.stopPropagation(); const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = `<img src="${imgCache[d.view] || ''}" alt="Screenshot">`; v.onclick = () => v.remove(); document.body.appendChild(v); return; }
-  if (d.tab) { ui.tab = d.tab; window.scrollTo(0, 0); return render(); }
+  if (d.tab) { ui.tab = d.tab; ui.textId = null; window.scrollTo(0, 0); return render(); }
+  if (d.open) { ui.textId = d.open; ui.ver = Math.max(0, ((curText() || {}).versions || [1]).length - 1); textState.text = ''; window.scrollTo(0, 0); return render(); }
+  if (d.ver !== undefined && ui.textId) { flushText(); ui.ver = +d.ver; return render(); }
+  if (d.act === 'closetext') { flushText().then(() => refresh(true)); ui.textId = null; window.scrollTo(0, 0); return render(); }
+  if (d.act === 'newver') return newVersion();
+  if (d.act === 'copy') { const v = (curText().versions || [])[ui.ver] || {}; navigator.clipboard.writeText(v.text || '').then(() => toast('Text V' + (ui.ver + 1) + ' skopírovaný'), () => toast('Kopírovanie nevyšlo')); return; }
+  if (d.act === 'editmeta') { const x = curText(); return openSheet({mode: 'edit', type: 'tvorba', id: x.id, format: x.format || '', text: x.title || '', keep: [], add: []}); }
+  if (d.act === 'newtext') return openSheet({mode: 'new', type: 'tvorba', format: '', text: '', keep: [], add: []});
   if (d.filter) { ui[d.filter] = d.val; return render(); }
   if (d.done) return toggleDone(d.done);
   if (d.act === 'new') return openSheet({mode: 'new', type: ui.tab, format: '', text: '', keep: [], add: []});
@@ -376,7 +520,10 @@ document.addEventListener('click', e => {
   if (d.who) { setupWho = d.who; document.querySelectorAll('[data-who]').forEach(x => x.classList.toggle('on', x.dataset.who === setupWho)); return; }
   if (d.act === 'setup') return doSetup();
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !sheet) refresh(true); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { flushText(); return; }
+  if (!sheet && !ui.textId) refresh(true); // počas písania sa obrazovka neprekresľuje
+});
 
 render(); refresh(true);
 </script>
