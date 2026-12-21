@@ -7,6 +7,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   if (u.origin !== location.origin) return;
+  if (u.pathname.includes('/napady/')) return; // appka freelancujeme beží v podpriečinku napady/ samostatne
   const cached = () => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html'));
   // GitHub Pages dovoľuje prehliadaču držať starú kópiu 10 minút; 'no-cache' si vždy vypýta čerstvú
   const net = fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r && r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); } return r; });
