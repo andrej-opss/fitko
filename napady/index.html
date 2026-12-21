@@ -110,6 +110,7 @@ textarea{width:100%;min-height:110px;resize:none;background:var(--field);border:
 .tico{width:24px;height:22px;border-radius:6px;border:1.5px solid var(--tx);display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--tx)}
 .chip.topic{display:flex;align-items:center;gap:6px}
 .chip.topic.on{background:var(--yl);color:var(--tx);border:2px solid var(--tx)}
+.ver{font-size:11px;color:#9A9A96;text-align:center;margin-top:8px}
 .setup input{width:100%;height:50px;border-radius:12px;border:2px solid var(--tx);background:#fff;padding:0 14px;font-size:16px}
 .sync{font-size:12px;color:var(--t2)}
 </style>
@@ -118,6 +119,7 @@ textarea{width:100%;min-height:110px;resize:none;background:var(--field);border:
 <div id="app"></div>
 <script>
 'use strict';
+const APP_V = '8'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
 // ---------- nastavenie ----------
 const LS = {cfg: 'fj.cfg', cache: 'fj.cache'};
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -207,7 +209,7 @@ function render() {
   if (t === 'uspech') h = viewUspechy();
   if (t === 'tvorba') h = ui.textId ? viewText() : viewTvorba();
   if (ui.error) h += `<div class="empty">${esc(ui.error)}<br><button class="link" data-act="retry" style="color:#111;font-weight:700">Skúsiť znova</button></div>`;
-  $('#app').innerHTML = h;
+  $('#app').innerHTML = h + `<div class="ver">verzia ${APP_V}</div>`;
   let chrome = $('#chrome');
   if (!chrome) { chrome = document.createElement('div'); chrome.id = 'chrome'; document.body.appendChild(chrome); }
   if (t === 'tvorba' && ui.textId) { chrome.innerHTML = ''; bindText(); return; }
@@ -597,12 +599,21 @@ document.addEventListener('click', e => {
   if (d.who) { setupWho = d.who; document.querySelectorAll('[data-who]').forEach(x => x.classList.toggle('on', x.dataset.who === setupWho)); return; }
   if (d.act === 'setup') return doSetup();
 });
+// keď je na webe novšia verzia appky, načíta sa sama (iPhone inak drží starú)
+async function checkUpdate() {
+  try {
+    const t = await fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}).then(r => r.text());
+    const m = t.match(/const APP_V = '(\d+)'/);
+    if (m && m[1] !== APP_V && !sheet && !ui.textId) location.reload();
+  } catch (e) {}
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { flushText(); return; }
+  checkUpdate();
   if (!sheet && !ui.textId) refresh(true); // počas písania sa obrazovka neprekresľuje
 });
 
-render(); refresh(true);
+render(); refresh(true); checkUpdate();
 </script>
 </body>
 </html>
