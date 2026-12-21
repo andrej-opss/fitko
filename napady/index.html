@@ -40,6 +40,7 @@ h1{margin:4px 0 0;font-family:'Inter Tight',sans-serif;font-weight:800;font-size
 .tag.karusel{background:var(--yl)}
 .tag.reel{background:var(--tx);color:#fff}
 .tag.ine,.tag.vseobecne{background:#E6E6E3}
+.tag.otvorene{background:#fff;border:1.5px dashed var(--tx);padding:2px 6px}
 .check{width:44px;height:44px;margin:-6px -4px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
 .ring{width:26px;height:26px;border-radius:13px;border:2px solid var(--tx)}
 .cap{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--t2);text-transform:uppercase}
@@ -129,7 +130,7 @@ const ui = {tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetk
 const imgCache = {};
 
 const FORMATS = {
-  napad: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné']],
+  napad: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné'], ['otvorene', 'Otvorené']],
   feedback: [['reel', 'Reel'], ['karusel', 'Karusel'], ['vseobecne', 'Všeobecné']],
   tvorba: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné']]
 };
@@ -140,7 +141,7 @@ function topicIcons(x) {
   const t = (x.topics || []).filter(k => TNAME[k]);
   return t.map(k => `<span class="tico" title="${TNAME[k]}" aria-label="${TNAME[k]}">${svg(k, 14, 2)}</span>`).join('');
 }
-const FNAME = {reel: 'Reel', karusel: 'Karusel', ine: 'Iné', vseobecne: 'Všeobecné'};
+const FNAME = {reel: 'Reel', karusel: 'Karusel', ine: 'Iné', vseobecne: 'Všeobecné', otvorene: 'Otvorené'};
 
 const IC = {
   napad: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
