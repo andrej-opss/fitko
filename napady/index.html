@@ -111,6 +111,16 @@ textarea{width:100%;min-height:110px;resize:none;overflow-y:auto;background:var(
 .chip.topic{display:flex;align-items:center;gap:6px}
 .chip.topic.on{background:var(--yl);color:var(--tx);border:2px solid var(--tx)}
 .ver{font-size:11px;color:#9A9A96;text-align:center;margin-top:8px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rbtn.on{background:var(--yl);border:2px solid var(--tx)}
+.rhint{font-size:13px;color:var(--t2);margin-top:8px}
+.rrow{flex-direction:row;align-items:center;gap:8px;padding:10px 6px 10px 14px;user-select:none;-webkit-user-select:none}
+.rbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rt{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.handle{touch-action:none;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--t2);cursor:grab}
+.dragging{box-shadow:0 10px 28px rgba(0,0,0,.18);transform:scale(1.02);position:relative;z-index:3;background:#FDFFE6}
+.mvrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mvrow .pill{justify-content:center;height:44px}
 .setup input{width:100%;height:50px;border-radius:12px;border:2px solid var(--tx);background:#fff;padding:0 14px;font-size:16px}
 .sync{font-size:12px;color:var(--t2)}
 </style>
@@ -119,7 +129,7 @@ textarea{width:100%;min-height:110px;resize:none;overflow-y:auto;background:var(
 <div id="app"></div>
 <script>
 'use strict';
-const APP_V = '9'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
+const APP_V = '10'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
 // ---------- nastavenie ----------
 const LS = {cfg: 'fj.cfg', cache: 'fj.cache'};
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -128,7 +138,7 @@ let cfg = get(LS.cfg, null);
 let data = get(LS.cache, {napad: [], feedback: [], uspech: [], tvorba: []});
 if (!data.tvorba) data.tvorba = [];
 let serverV = get('fj.sv', 2);
-const ui = {tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetko', textId: null, ver: 0, loading: false, error: ''};
+const ui = {reorder: false, tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetko', textId: null, ver: 0, loading: false, error: ''};
 const imgCache = {};
 
 const FORMATS = {
@@ -159,6 +169,8 @@ const IC = {
   travel: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
   marketing: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
   biznis: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  sort: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+  grip: '<path d="M4 8h16M4 12h16M4 16h16"/>',
   check: '<path d="M5 12l5 5 9-10"/>'
 };
 const svg = (n, s = 22, w = 2, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -213,14 +225,29 @@ function render() {
   let chrome = $('#chrome');
   if (!chrome) { chrome = document.createElement('div'); chrome.id = 'chrome'; document.body.appendChild(chrome); }
   if (t === 'tvorba' && ui.textId) { chrome.innerHTML = ''; bindText(); growAll($('#app')); return; }
-  chrome.innerHTML = `<button class="fab" data-act="${t === 'tvorba' ? 'newtext' : 'new'}">${svg('plus', 20, 2.6)}${t === 'tvorba' ? 'Nový text' : 'Zapísať'}</button>
+  chrome.innerHTML = `${ui.reorder ? '' : `<button class="fab" data-act="${t === 'tvorba' ? 'newtext' : 'new'}">${svg('plus', 20, 2.6)}${t === 'tvorba' ? 'Nový text' : 'Zapísať'}</button>`}
   <nav>${[['napad', 'Nápady'], ['tvorba', 'Tvorba'], ['feedback', 'Feedback'], ['uspech', 'Úspechy']].map(([k, n]) =>
     `<button class="${t === k ? 'on' : ''}" data-tab="${k}" aria-current="${t === k ? 'page' : 'false'}"><span class="ic">${svg(k)}</span>${n}</button>`).join('')}</nav>`;
   if (t === 'uspech') loadShots();
 }
 
-function head(kick, title) {
-  return `<div><div class="kick">${esc(kick)}${ui.loading ? ' · <span class="sync">načítavam…</span>' : ''}</div><h1><span class="hl">${esc(title)}</span></h1></div>`;
+const canOrder = () => serverV >= 5;
+function head(kick, title, sortable) {
+  const btn = sortable && canOrder() ? `<button class="pill rbtn ${ui.reorder ? 'on' : ''}" data-act="reorder">${svg(ui.reorder ? 'check' : 'sort', 16, 2.2)}${ui.reorder ? 'Hotovo' : 'Poradie'}</button>` : '';
+  return `<div><div class="kick">${esc(kick)}${ui.loading ? ' · <span class="sync">načítavam…</span>' : ''}</div>
+    <div class="hrow"><h1><span class="hl">${esc(title)}</span></h1>${btn}</div>
+    ${ui.reorder && sortable ? '<div class="rhint">Chyť ≡ vpravo a potiahni hore alebo dole. Poradie uvidíte obaja.</div>' : ''}</div>`;
+}
+// poradie: vlastné číslo „order“ (menšie = vyššie); staré zápisy bez neho idú podľa dátumu, najnovšie hore
+const eff = x => (x && x.order !== '' && x.order !== undefined && x.order !== null && !isNaN(+x.order)) ? +x.order : -(Date.parse(x && x.created) || 0) / 1000;
+const byOrder = a => [...a].sort((x, y) => eff(x) - eff(y));
+const topOrder = type => data[type].length ? Math.min(...data[type].map(eff)) - 1 : 0;
+const bottomOrder = type => data[type].length ? Math.max(...data[type].map(eff)) + 1 : 0;
+function rrow(x, type, title) {
+  return `<div class="card rrow" data-rid="${esc(x.id)}" data-rtype="${type}">
+    <div class="rbody"><span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
+      <span class="rt">${esc(title)}</span></div>
+    <button class="handle" aria-label="Potiahni na presun">${svg('grip', 22, 2.2)}</button></div>`;
 }
 function chips(key, list) {
   const cur = ui[key];
@@ -231,10 +258,11 @@ const newest = a => [...a].sort((x, y) => String(y.created).localeCompare(String
 
 function viewNapady() {
   const f = ui.fNapad;
-  const all = newest(data.napad).filter(x => f === 'vsetko' || x.format === f);
+  const all = byOrder(data.napad).filter(x => f === 'vsetko' || x.format === f);
   const open = all.filter(x => !x.done), done = all.filter(x => x.done)
     .sort((x, y) => String(y.doneAt).localeCompare(String(x.doneAt)));
-  let h = head('@freelancujeme', 'Nápady') + chips('fNapad', FORMATS.napad);
+  let h = head('@freelancujeme', 'Nápady', true) + chips('fNapad', FORMATS.napad);
+  if (ui.reorder) return h + (open.length ? `<div class="stack" data-rlist>${open.map(x => rrow(x, 'napad', x.text)).join('')}</div>` : '<div class="empty">Nič na zoradenie.</div>');
   h += open.length ? `<div class="stack">${open.map(x => `
     <div class="card idea">
       <button class="body" data-edit="napad" data-id="${esc(x.id)}">
@@ -255,8 +283,8 @@ function viewNapady() {
 
 function viewFeedback() {
   const f = ui.fFeedback;
-  const all = newest(data.feedback).filter(x => f === 'vsetko' || x.format === f);
-  let h = head('Náš interný – čo nabudúce inak', 'Feedback') + chips('fFeedback', FORMATS.feedback);
+  const all = byOrder(data.feedback).filter(x => f === 'vsetko' || x.format === f);
+  let h = head('Náš interný – čo nabudúce inak', 'Feedback', true) + chips('fFeedback', FORMATS.feedback);
   if (!all.length) return h + `<div class="empty">Zatiaľ nič. Keď niečo zistíte po zverejnení, zapíšte to sem.</div>`;
   const order = ['karusel', 'reel', 'vseobecne'];
   const groups = order.map(k => [k, all.filter(x => x.format === k)]);
@@ -264,6 +292,7 @@ function viewFeedback() {
   if (other.length) groups.push(['vseobecne', other]);
   groups.forEach(([k, items]) => {
     if (!items.length) return;
+    if (ui.reorder) { h += `<div class="stack"><span class="tag ${k}">${FNAME[k]} · ${items.length}</span><div class="stack" data-rlist>${items.map(x => rrow(x, 'feedback', x.text)).join('')}</div></div>`; return; }
     h += `<div class="stack"><span class="tag ${k}">${FNAME[k]} · ${items.length}</span><div class="list">${items.map(x =>
       `<button data-edit="feedback" data-id="${esc(x.id)}">${(x.topics || []).length ? `<span class="tags" style="margin-bottom:4px">${topicIcons(x)}</span>` : ''}${esc(x.text)}${x.note ? `<span class="notep" style="margin-top:4px">${svg('note', 14)}<span>${esc(x.note)}</span></span>` : ''}</button>`).join('')}</div></div>`;
   });
@@ -271,9 +300,10 @@ function viewFeedback() {
 }
 
 function viewUspechy() {
-  const all = newest(data.uspech);
-  let h = head('Malé veci, ktoré nás potešili', 'Úspechy');
+  const all = byOrder(data.uspech);
+  let h = head('Malé veci, ktoré nás potešili', 'Úspechy', true);
   if (!all.length) return h + `<div class="empty">Zatiaľ prázdne. Prvý úspech čaká.</div>`;
+  if (ui.reorder) return h + `<div class="stack" data-rlist>${all.map(x => rrow(x, 'uspech', x.text)).join('')}</div>`;
   return h + `<div class="stack">${all.map(x => `
     <button class="card" data-edit="uspech" data-id="${esc(x.id)}" style="gap:10px">
       <span class="meta"><span class="av">${esc((x.author || '?')[0])}</span>${esc(x.author)} · ${when(x.created)}</span>
@@ -288,9 +318,10 @@ const curText = () => data.tvorba.find(x => x.id === ui.textId);
 
 function viewTvorba() {
   const f = ui.fTvorba;
-  const all = sortUpd(data.tvorba).filter(x => f === 'vsetko' || x.format === f);
-  let h = head('Texty k videám a karuselom', 'Tvorba') + chips('fTvorba', FORMATS.tvorba);
+  const all = byOrder(data.tvorba).filter(x => f === 'vsetko' || x.format === f);
+  let h = head('Texty k videám a karuselom', 'Tvorba', true) + chips('fTvorba', FORMATS.tvorba);
   if (!all.length) return h + `<div class="empty">${data.tvorba.length ? 'V tomto formáte zatiaľ nič.' : 'Zatiaľ žiadny text. Ťukni na Nový text.'}</div>`;
+  if (ui.reorder) return h + `<div class="stack" data-rlist>${all.map(x => rrow(x, 'tvorba', x.title || 'Bez názvu')).join('')}</div>`;
   return h + `<div class="stack">${all.map(x => {
     const vs = x.versions || [], last = vs[vs.length - 1] || {};
     const prev = (last.text || '').trim().replace(/\s+/g, ' ');
@@ -391,6 +422,46 @@ async function newVersion() {
   } catch (e) { setState(''); toast('Nepodarilo sa: ' + e.message); }
 }
 
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.handle'); if (!h) return;
+  const item = h.closest('[data-rid]'); if (!item) return;
+  e.preventDefault();
+  try { h.setPointerCapture(e.pointerId); } catch (x) {}
+  drag = {item, list: item.parentElement, start: [...item.parentElement.children].indexOf(item)};
+  item.classList.add('dragging');
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; e.preventDefault();
+  const y = e.clientY;
+  const sibs = [...drag.list.querySelectorAll(':scope > [data-rid]')].filter(x => x !== drag.item);
+  let before = null;
+  for (const sb of sibs) { const r = sb.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = sb; break; } }
+  if (before) { if (drag.item.nextElementSibling !== before) drag.list.insertBefore(drag.item, before); }
+  else if (drag.list.lastElementChild !== drag.item) drag.list.appendChild(drag.item);
+  if (y < 90) window.scrollBy(0, -12); else if (y > window.innerHeight - 170) window.scrollBy(0, 12);
+}, {passive: false});
+function endDrag() {
+  if (!drag) return; const d = drag; drag = null;
+  d.item.classList.remove('dragging');
+  if ([...d.list.children].indexOf(d.item) === d.start) return;
+  const type = d.item.dataset.rtype, id = d.item.dataset.rid;
+  const ids = [...d.list.querySelectorAll(':scope > [data-rid]')].map(x => x.dataset.rid);
+  const i = ids.indexOf(id), find = k => data[type].find(x => x.id === k);
+  const prev = i > 0 ? eff(find(ids[i - 1])) : null, next = i < ids.length - 1 ? eff(find(ids[i + 1])) : null;
+  const o = prev !== null && next !== null ? (prev + next) / 2 : prev !== null ? prev + 1 : next !== null ? next - 1 : 0;
+  setOrder(type, id, o);
+}
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+async function setOrder(type, id, o, msg) {
+  const x = data[type].find(y => y.id === id); if (!x) return;
+  const old = x.order; x.order = o; put(LS.cache, data);
+  if (msg) { render(); toast(msg); }
+  try { await api({action: 'update', type, id, order: o, author: cfg.author}); }
+  catch (e) { x.order = old; put(LS.cache, data); render(); toast('Poradie sa neuložilo: ' + e.message); }
+}
+
 async function loadShots() {
   for (const el of document.querySelectorAll('img[data-img]')) {
     const id = el.dataset.img;
@@ -449,6 +520,7 @@ function drawSheet() {
     <div class="stack" style="gap:10px">
       ${isNew ? `<div class="who">Zapisuje: ${esc(cfg.author)}</div>` : ''}
       <button class="save" data-act="save">${isNew && isText ? 'Začať písať' : 'Uložiť'}</button>
+      ${!isNew && canOrder() ? `<div class="mvrow"><button class="pill" data-act="totop">${svg('sort', 16, 2.2)}Navrch</button><button class="pill" data-act="tobottom">${svg('sort', 16, 2.2)}Naspodok</button></div>` : ''}
       ${!isNew ? `<button class="del" data-act="del">Zmazať</button>` : ''}
     </div></div></div>`;
   const ta = $('#zt'); ta.addEventListener('input', () => { sheet.text = ta.value; });
@@ -515,7 +587,7 @@ async function save() {
   try {
     if (s.type === 'tvorba') {
       if (s.mode === 'new') {
-        const j = await api({action: 'add', type: 'tvorba', title: text, format: s.format, topics: s.topics, author: cfg.author});
+        const j = await api({action: 'add', type: 'tvorba', title: text, format: s.format, topics: s.topics, order: topOrder('tvorba'), author: cfg.author});
         data.tvorba.push(j.item); ui.textId = j.item.id; ui.ver = 0; textState.text = '';
       } else {
         const j = await api({action: 'update', type: 'tvorba', id: s.id, title: text, format: s.format, topics: s.topics, author: cfg.author});
@@ -528,7 +600,7 @@ async function save() {
       return;
     }
     if (s.mode === 'new') {
-      const j = await api({action: 'add', type: s.type, text, format: s.format || '', note: s.note || '', topics: s.type === 'uspech' ? undefined : s.topics, author: cfg.author, images: s.add});
+      const j = await api({action: 'add', type: s.type, order: topOrder(s.type), text, format: s.format || '', note: s.note || '', topics: s.type === 'uspech' ? undefined : s.topics, author: cfg.author, images: s.add});
       data[s.type].push(j.item);
     } else {
       const j = await api({action: 'update', type: s.type, id: s.id, text, format: s.format, note: s.type === 'uspech' ? undefined : (s.note || ''), topics: s.type === 'uspech' ? undefined : s.topics, keepImages: s.type === 'uspech' ? s.keep : undefined, images: s.add});
@@ -588,7 +660,7 @@ document.addEventListener('click', e => {
   if (d.act === 'close' && (e.target === b || b.tagName === 'BUTTON')) return closeSheet();
   if (b.classList.contains('scrim')) return;
   if (d.view && !sheet) { e.stopPropagation(); const v = document.createElement('div'); v.className = 'viewer'; v.innerHTML = `<img src="${imgCache[d.view] || ''}" alt="Screenshot">`; v.onclick = () => v.remove(); document.body.appendChild(v); return; }
-  if (d.tab) { ui.tab = d.tab; ui.textId = null; window.scrollTo(0, 0); return render(); }
+  if (d.tab) { ui.tab = d.tab; ui.textId = null; ui.reorder = false; window.scrollTo(0, 0); return render(); }
   if (d.open) { ui.textId = d.open; ui.ver = Math.max(0, ((curText() || {}).versions || [1]).length - 1); textState.text = ''; window.scrollTo(0, 0); return render(); }
   if (d.ver !== undefined && ui.textId) { flushText(); ui.ver = +d.ver; return render(); }
   if (d.act === 'closetext') { flushText().then(() => refresh(true)); ui.textId = null; window.scrollTo(0, 0); return render(); }
@@ -607,6 +679,11 @@ document.addEventListener('click', e => {
   if (d.unkeep && sheet) { sheet.keep = sheet.keep.filter(x => x !== d.unkeep); return drawSheet(); }
   if (d.unadd !== undefined && sheet) { sheet.add.splice(+d.unadd, 1); return drawSheet(); }
   if (d.act === 'save') return save();
+  if (d.act === 'reorder') { ui.reorder = !ui.reorder; return render(); }
+  if ((d.act === 'totop' || d.act === 'tobottom') && sheet && sheet.id) {
+    const top = d.act === 'totop';
+    return setOrder(sheet.type, sheet.id, top ? topOrder(sheet.type) : bottomOrder(sheet.type), top ? 'Presunuté navrch' : 'Presunuté naspodok');
+  }
   if (d.act === 'del') return remove(b);
   if (d.act === 'retry') return refresh();
   if (d.who) { setupWho = d.who; document.querySelectorAll('[data-who]').forEach(x => x.classList.toggle('on', x.dataset.who === setupWho)); return; }
