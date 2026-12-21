@@ -105,6 +105,10 @@ textarea{width:100%;min-height:110px;resize:none;background:var(--field);border:
 .notep span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .notep svg{flex:none;margin-top:1px}
 .del{width:100%}
+.tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tico{width:24px;height:22px;border-radius:6px;border:1.5px solid var(--tx);display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--tx)}
+.chip.topic{display:flex;align-items:center;gap:6px}
+.chip.topic.on{background:var(--yl);color:var(--tx);border:2px solid var(--tx)}
 .setup input{width:100%;height:50px;border-radius:12px;border:2px solid var(--tx);background:#fff;padding:0 14px;font-size:16px}
 .sync{font-size:12px;color:var(--t2)}
 </style>
@@ -129,6 +133,13 @@ const FORMATS = {
   feedback: [['reel', 'Reel'], ['karusel', 'Karusel'], ['vseobecne', 'Všeobecné']],
   tvorba: [['reel', 'Reel'], ['karusel', 'Karusel'], ['ine', 'Iné']]
 };
+const TOPICS = [['travel', 'Travel'], ['marketing', 'Marketing'], ['biznis', 'Podnikanie a cesty']];
+const TNAME = Object.fromEntries(TOPICS);
+const hasTopics = t => serverV >= 4 && (t === 'napad' || t === 'feedback' || t === 'tvorba');
+function topicIcons(x) {
+  const t = (x.topics || []).filter(k => TNAME[k]);
+  return t.map(k => `<span class="tico" title="${TNAME[k]}" aria-label="${TNAME[k]}">${svg(k, 14, 2)}</span>`).join('');
+}
 const FNAME = {reel: 'Reel', karusel: 'Karusel', ine: 'Iné', vseobecne: 'Všeobecné'};
 
 const IC = {
@@ -142,6 +153,9 @@ const IC = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
   note: '<path d="M4 6h16M4 12h16M4 18h10"/>',
+  travel: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  marketing: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+  biznis: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   check: '<path d="M5 12l5 5 9-10"/>'
 };
 const svg = (n, s = 22, w = 2, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -221,7 +235,7 @@ function viewNapady() {
   h += open.length ? `<div class="stack">${open.map(x => `
     <div class="card idea">
       <button class="body" data-edit="napad" data-id="${esc(x.id)}">
-        ${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}
+        <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
         <span class="ttl">${esc(x.text)}</span>
         ${x.note ? `<span class="notep">${svg('note', 14)}<span>${esc(x.note)}</span></span>` : ''}
       </button>
@@ -248,7 +262,7 @@ function viewFeedback() {
   groups.forEach(([k, items]) => {
     if (!items.length) return;
     h += `<div class="stack"><span class="tag ${k}">${FNAME[k]} · ${items.length}</span><div class="list">${items.map(x =>
-      `<button data-edit="feedback" data-id="${esc(x.id)}">${esc(x.text)}${x.note ? `<span class="notep" style="margin-top:4px">${svg('note', 14)}<span>${esc(x.note)}</span></span>` : ''}</button>`).join('')}</div></div>`;
+      `<button data-edit="feedback" data-id="${esc(x.id)}">${(x.topics || []).length ? `<span class="tags" style="margin-bottom:4px">${topicIcons(x)}</span>` : ''}${esc(x.text)}${x.note ? `<span class="notep" style="margin-top:4px">${svg('note', 14)}<span>${esc(x.note)}</span></span>` : ''}</button>`).join('')}</div></div>`;
   });
   return h;
 }
@@ -279,7 +293,7 @@ function viewTvorba() {
     const prev = (last.text || '').trim().replace(/\s+/g, ' ');
     return `<button class="card" data-open="${esc(x.id)}">
       <span style="display:flex;justify-content:space-between;align-items:center;width:100%">
-        ${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : '<span></span>'}
+        <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
         <span class="vbadge">V${vs.length || 1}</span></span>
       <span style="font-size:17px;font-weight:700;line-height:1.3">${esc(x.title || 'Bez názvu')}</span>
       ${prev ? `<span class="prev">${esc(prev)}</span>` : ''}
@@ -300,7 +314,7 @@ function viewText() {
       <button class="pill" data-act="copy">${svg('copy', 16)}Kopírovať</button></span>
     </div>
     <button class="titlebtn" data-act="editmeta" aria-label="Upraviť názov a formát">
-      ${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}
+      <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
       <span class="ttitle">${esc(x.title || 'Bez názvu')}</span></button>
     <div class="chips" style="flex-wrap:wrap;margin:0;padding:0">${vs.map((_, i) =>
       `<button class="chip vchip ${i === ui.ver ? 'von' : ''}" data-ver="${i}">V${i + 1}</button>`).join('')}
@@ -385,7 +399,8 @@ async function loadShots() {
 // ---------- zápis / úprava ----------
 let sheet = null; // {mode, type, id, format, text, keep:[], add:[]}
 function openSheet(s) {
-  s.orig = JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length]);
+  s.topics = s.topics || [];
+  s.orig = JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length, s.topics]);
   sheet = s; drawSheet();
   const ta = $('#zt'); if (ta && s.mode === 'new') ta.focus();
 }
@@ -408,6 +423,8 @@ function drawSheet() {
       `<button class="type ${s.type === k ? 'on' : ''}" data-type="${k}">${svg(k, 20)}${n}</button>`).join('')}</div></div>` : ''}
     ${formats ? `<div class="stack"><div class="lbl">Formát</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${formats.map(([k, n]) =>
       `<button class="chip ${s.format === k ? 'on' : ''}" data-format="${k}">${n}</button>`).join('')}</div></div>` : ''}
+    ${hasTopics(s.type) ? `<div class="stack"><div class="lbl">Téma (môžeš viac, nepovinné)</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${TOPICS.map(([k, n]) =>
+      `<button class="chip topic ${s.topics.includes(k) ? 'on' : ''}" data-topic="${k}" aria-pressed="${s.topics.includes(k)}">${svg(k, 16, 2)}${n}</button>`).join('')}</div></div>` : ''}
     ${(s.type === 'napad' || s.type === 'feedback') && serverV >= 3 ? `<div class="stack"><label class="lbl" for="zn">Poznámky (nepovinné)</label>
       <textarea id="zn" class="notetext" style="border:2px solid var(--bd);background:var(--field)" placeholder="${s.type === 'napad' ? 'Scéna, dĺžka, ako si to predstavujeme…' : 'Podrobnejšie – čo presne nesedelo, čo skúsiť nabudúce…'}">${esc(s.note || '')}</textarea></div>` : ''}
     ${s.type === 'uspech' ? `<div class="stack"><div class="lbl">Screenshot (nepovinné)</div><div class="thumbs">
@@ -452,7 +469,7 @@ function dismissSheet() {
   const s = sheet; if (!s) return;
   const changed = s.mode === 'new'
     ? !!((s.text || '').trim() || (s.note || '').trim() || s.add.length)
-    : JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length]) !== s.orig;
+    : JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length, s.topics]) !== s.orig;
   if (!changed) return closeSheet();
   const ok = (s.text || '').trim() && (s.type === 'uspech' || s.format);
   if (ok) return save();
@@ -482,10 +499,10 @@ async function save() {
   try {
     if (s.type === 'tvorba') {
       if (s.mode === 'new') {
-        const j = await api({action: 'add', type: 'tvorba', title: text, format: s.format, author: cfg.author});
+        const j = await api({action: 'add', type: 'tvorba', title: text, format: s.format, topics: s.topics, author: cfg.author});
         data.tvorba.push(j.item); ui.textId = j.item.id; ui.ver = 0; textState.text = '';
       } else {
-        const j = await api({action: 'update', type: 'tvorba', id: s.id, title: text, format: s.format, author: cfg.author});
+        const j = await api({action: 'update', type: 'tvorba', id: s.id, title: text, format: s.format, topics: s.topics, author: cfg.author});
         const x = curText(); const keep = x && x.versions;
         data.tvorba = data.tvorba.map(y => y.id === s.id ? j.item : y);
         if (keep && textState.dirty) curText().versions = keep;
@@ -495,10 +512,10 @@ async function save() {
       return;
     }
     if (s.mode === 'new') {
-      const j = await api({action: 'add', type: s.type, text, format: s.format || '', note: s.note || '', author: cfg.author, images: s.add});
+      const j = await api({action: 'add', type: s.type, text, format: s.format || '', note: s.note || '', topics: s.type === 'uspech' ? undefined : s.topics, author: cfg.author, images: s.add});
       data[s.type].push(j.item);
     } else {
-      const j = await api({action: 'update', type: s.type, id: s.id, text, format: s.format, note: s.type === 'uspech' ? undefined : (s.note || ''), keepImages: s.type === 'uspech' ? s.keep : undefined, images: s.add});
+      const j = await api({action: 'update', type: s.type, id: s.id, text, format: s.format, note: s.type === 'uspech' ? undefined : (s.note || ''), topics: s.type === 'uspech' ? undefined : s.topics, keepImages: s.type === 'uspech' ? s.keep : undefined, images: s.add});
       data[s.type] = data[s.type].map(x => x.id === s.id ? j.item : x);
     }
     put(LS.cache, data); ui.tab = s.type; closeSheet(); render(); toast('Uložené');
@@ -562,14 +579,15 @@ document.addEventListener('click', e => {
   if (d.act === 'newver') return newVersion();
   if (d.act === 'deltext') return deleteText(b);
   if (d.act === 'copy') { const v = (curText().versions || [])[ui.ver] || {}; navigator.clipboard.writeText(v.text || '').then(() => toast('Text V' + (ui.ver + 1) + ' skopírovaný'), () => toast('Kopírovanie nevyšlo')); return; }
-  if (d.act === 'editmeta') { const x = curText(); return openSheet({mode: 'edit', type: 'tvorba', id: x.id, format: x.format || '', text: x.title || '', keep: [], add: []}); }
+  if (d.act === 'editmeta') { const x = curText(); return openSheet({mode: 'edit', type: 'tvorba', id: x.id, format: x.format || '', topics: [...(x.topics || [])], text: x.title || '', keep: [], add: []}); }
   if (d.act === 'newtext') return openSheet({mode: 'new', type: 'tvorba', format: '', text: '', keep: [], add: []});
   if (d.filter) { ui[d.filter] = d.val; return render(); }
   if (d.done) return toggleDone(d.done);
   if (d.act === 'new') return openSheet({mode: 'new', type: ui.tab, format: '', text: '', keep: [], add: []});
-  if (d.edit) { const x = data[d.edit].find(n => n.id === d.id); if (x) openSheet({mode: 'edit', type: d.edit, id: x.id, format: x.format || '', text: x.text, note: x.note || '', keep: [...(x.images || [])], add: []}); return; }
+  if (d.edit) { const x = data[d.edit].find(n => n.id === d.id); if (x) openSheet({mode: 'edit', type: d.edit, id: x.id, format: x.format || '', topics: [...(x.topics || [])], text: x.text, note: x.note || '', keep: [...(x.images || [])], add: []}); return; }
   if (d.type && sheet) { sheet.type = d.type; if (!FORMATS[d.type] || !FORMATS[d.type].some(f => f[0] === sheet.format)) sheet.format = ''; return drawSheet(); }
   if (d.format && sheet) { sheet.format = d.format; return drawSheet(); }
+  if (d.topic && sheet) { const t = sheet.topics; const i = t.indexOf(d.topic); if (i < 0) t.push(d.topic); else t.splice(i, 1); return drawSheet(); }
   if (d.unkeep && sheet) { sheet.keep = sheet.keep.filter(x => x !== d.unkeep); return drawSheet(); }
   if (d.unadd !== undefined && sheet) { sheet.add.splice(+d.unadd, 1); return drawSheet(); }
   if (d.act === 'save') return save();
