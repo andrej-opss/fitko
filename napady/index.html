@@ -64,13 +64,17 @@ nav .ic{width:52px;height:30px;border-radius:15px;display:flex;align-items:cente
 nav button.on{color:var(--tx);font-weight:700}
 nav button.on .ic{background:var(--yl)}
 .scrim{position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:94dvh;overflow-y:auto}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain}
+.kb .scrim{padding-bottom:var(--kb)}
+.kb .sheet{max-height:calc(var(--vis) - 10px);padding-bottom:76px;box-shadow:0 150px #fff,0 300px #fff,0 450px #fff}
+.kb #app{padding-bottom:calc(180px + var(--kbh))}
+#mirror{position:fixed;top:0;left:-9999px;height:0!important;min-height:0!important;visibility:hidden;pointer-events:none}
 .grab{width:40px;height:5px;border-radius:3px;background:#D6D6D2;align-self:center}
 .shead{display:flex;justify-content:space-between;align-items:center}
 .shead h2{margin:0;font-family:'Inter Tight',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.8px}
 .link{font-size:15px;font-weight:500;color:var(--t2);padding:10px 0}
 .lbl{font-size:13px;font-weight:600;color:var(--t2)}
-textarea{width:100%;min-height:110px;resize:none;overflow-y:auto;background:var(--field);border:2px solid var(--tx);border-radius:14px;padding:14px;font-size:16px;font-weight:500;line-height:1.45;outline:none}
+textarea{width:100%;min-height:110px;resize:none;overflow-y:hidden;background:var(--field);border:2px solid var(--tx);border-radius:14px;padding:14px;font-size:16px;font-weight:500;line-height:1.45;outline:none}
 .hint{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t2)}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .type{height:64px;border-radius:14px;background:var(--field);border:2px solid var(--field);font-size:15px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
@@ -129,7 +133,7 @@ textarea{width:100%;min-height:110px;resize:none;overflow-y:auto;background:var(
 <div id="app"></div>
 <script>
 'use strict';
-const APP_V = '10'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
+const APP_V = '11'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
 // ---------- nastavenie ----------
 const LS = {cfg: 'fj.cfg', cache: 'fj.cache'};
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
@@ -478,14 +482,58 @@ function openSheet(s) {
   sheet = s; drawSheet();
   const ta = $('#zt'); if (ta && s.mode === 'new') ta.focus();
 }
-function autoGrow(el) {
-  if (!el) return;
-  const min = parseFloat(getComputedStyle(el).minHeight) || 0;
-  el.style.height = 'auto';
-  el.style.height = Math.max(min, Math.min(el.scrollHeight + 4, Math.round(window.innerHeight * 0.7))) + 'px';
+// Výška sa meria v skrytej kópii poľa. Keby sa zmenšovalo priamo pole, do ktorého sa píše,
+// iPhone by obrazovku odsunul a písaný riadok by zmizol pod klávesnicou.
+function measure(el, text) {
+  let m = $('#mirror');
+  if (!m) { m = document.createElement('textarea'); m.id = 'mirror'; m.disabled = true; m.rows = 1; m.setAttribute('aria-hidden', 'true'); document.body.appendChild(m); }
+  const c = getComputedStyle(el);
+  ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'padding', 'borderWidth', 'borderStyle', 'boxSizing'].forEach(k => { m.style[k] = c[k]; });
+  m.style.width = el.offsetWidth + 'px';
+  m.value = text;
+  return m.scrollHeight;
 }
-function growAll(root) { (root || document).querySelectorAll('textarea').forEach(autoGrow); }
-document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); });
+function autoGrow(el) {
+  if (!el || !el.offsetWidth) return;
+  const c = getComputedStyle(el);
+  const h = Math.max(parseFloat(c.minHeight) || 0, measure(el, el.value) + parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth)) + 'px';
+  if (el.style.height !== h) el.style.height = h;
+}
+function growAll(root) { root.querySelectorAll('textarea').forEach(autoGrow); }
+// písaný riadok drží nad klávesnicou (aj nad lištou so šípkami, ktorá pláva nad ňou)
+function showCaret() {
+  const el = document.activeElement;
+  if (!el || el.tagName !== 'TEXTAREA') return;
+  const kb = document.documentElement.classList.contains('kb'), vv = window.visualViewport;
+  const after = el.value.slice(el.selectionEnd).match(/^\S*/)[0]; // dopísať rozrobené slovo, aby sedelo zalomenie
+  const c = getComputedStyle(el), box = el.getBoundingClientRect();
+  const bottom = box.top + measure(el, el.value.slice(0, el.selectionEnd) + after) - parseFloat(c.paddingBottom);
+  const top = bottom - parseFloat(c.lineHeight);
+  const sh = el.closest('.sheet'), r = sh && sh.getBoundingClientRect();
+  const visTop = vv ? vv.offsetTop : 0, visBot = visTop + (vv ? vv.height : innerHeight);
+  const lo = Math.min(visBot, r ? r.bottom : visBot) - (kb ? 76 : 24), hi = Math.max(visTop, r ? r.top : 0) + 24;
+  const d = bottom > lo ? bottom - lo : top < hi ? top - hi : 0;
+  if (Math.abs(d) < 1) return;
+  if (sh) sh.scrollTop += d; else window.scrollBy(0, d);
+}
+document.addEventListener('input', e => { if (e.target.tagName === 'TEXTAREA') { autoGrow(e.target); showCaret(); } });
+// okno zápisu sa zmestí do priestoru nad klávesnicou
+(() => {
+  const vv = window.visualViewport; if (!vv) return;
+  const de = document.documentElement; let was = 0;
+  const fit = () => {
+    const full = Math.max(window.innerHeight, de.clientHeight), kbh = Math.round(full - vv.height), on = kbh > 120 && vv.scale < 1.05;
+    de.classList.toggle('kb', on);
+    if (on) {
+      de.style.setProperty('--kbh', kbh + 'px');
+      de.style.setProperty('--vis', Math.round(vv.height) + 'px');
+      de.style.setProperty('--kb', Math.max(0, Math.round(full - vv.offsetTop - vv.height)) + 'px');
+      if (kbh !== was) showCaret();
+    }
+    was = on ? kbh : 0;
+  };
+  vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+})();
 function closeSheet() {
   // najprv schovať klávesnicu, aby iPhone nenechal obrazovku posunutú
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -497,6 +545,7 @@ function drawSheet() {
   const s = sheet, isNew = s.mode === 'new', isText = s.type === 'tvorba';
   const formats = FORMATS[s.type];
   const word = isText ? 'text' : 'zápis';
+  const old = el.querySelector('.sheet'), pos = old ? old.scrollTop : 0; // výber formátu či témy neposunie okno
   el.innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${isNew ? 'Nový ' + word : 'Upraviť'}">
     <div class="grab"></div>
     <div class="shead"><h2>${isNew ? `Nový <span class="hl" style="padding:0 4px">${word}</span>` : 'Upraviť'}</h2><button class="link" data-act="close">Zrušiť</button></div>
@@ -526,6 +575,7 @@ function drawSheet() {
   const ta = $('#zt'); ta.addEventListener('input', () => { sheet.text = ta.value; });
   const zn = $('#zn'); if (zn) zn.addEventListener('input', () => { sheet.note = zn.value; });
   growAll(el);
+  el.querySelector('.sheet').scrollTop = pos;
   bindSwipe(el.querySelector('.sheet'));
   const fi = $('#zf'); if (fi) fi.addEventListener('change', async () => {
     for (const f of fi.files) { try { sheet.add.push(await shrink(f)); } catch (e) { toast('Obrázok sa nepodarilo načítať'); } }
