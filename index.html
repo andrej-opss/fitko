@@ -25,7 +25,7 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 #app{max-width:480px;margin:0 auto;min-height:100dvh;padding:calc(18px + env(safe-area-inset-top)) 20px 24px;display:flex;flex-direction:column;gap:16px}
 #app.tab{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 #app.cta{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
-#app.cta2{padding-bottom:calc(196px + env(safe-area-inset-bottom))}
+#app.cta2{gap:12px;padding-bottom:calc(196px + env(safe-area-inset-bottom))}
 .nxt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;background:var(--s1);border:1.5px solid #4A5A1A;border-radius:18px;padding:8px 14px}
 .nxt .tile{width:40px;height:40px;font-size:20px}
 .cap{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--t2);text-transform:uppercase}
@@ -111,6 +111,12 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 .sw.on i{transform:translateX(20px)}
 .orow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border-bottom:1px solid var(--sep);font-size:17px}
 .orow:last-child{border-bottom:0}
+.cfg{display:flex;align-items:center;gap:8px;color:var(--t2);font-size:15px;min-height:44px;margin:-6px 0 -12px}
+.cfg b{color:var(--ac);font-weight:600}
+.pg.slim svg,.pg.slim .ax,.pg.slim .pick{display:none}
+.pg .gb{display:none;color:var(--ac);font-size:15px;min-height:44px;min-width:44px;margin:-6px 0 -6px auto;text-align:right;flex-shrink:0}
+.pg.can .gb{display:block}
+.memo.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .two-cta{display:flex;gap:8px}
 .two-cta .btn{flex:1 1 auto;width:auto;min-width:0;padding:17px 10px}
 .pz{position:relative;overflow:hidden;flex:0 0 128px;border-radius:16px;background:var(--s2);color:var(--tx);font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
@@ -286,15 +292,15 @@ function prog(key,cur){
 }
 function progCard(key,cur){
   var o=prog(key,cur),P=o.H.slice(-9),g='';if(o.T)P=P.concat([o.T]);
-  if(P.length>1){var W=300,x0=10,x1=290,yT=14,yB=56,mn=Infinity,mx=-Infinity,i;
+  if(P.length>1){var W=300,x0=10,x1=290,yT=9,yB=44,mn=Infinity,mx=-Infinity,i;
     P.forEach(function(p){mn=Math.min(mn,p.v);mx=Math.max(mx,p.v)});
     var q=P.map(function(p,i){return {x:x0+(x1-x0)*i/(P.length-1),y:mx===mn?(yT+yB)/2:yB-(p.v-mn)/(mx-mn)*(yB-yT),p:p}}),ln='',dots='',hit='',st=(x1-x0)/(P.length-1);
     q.forEach(function(a,i){ln+=(i?' L':'M')+a.x.toFixed(1)+','+a.y.toFixed(1);
       dots+=a.p.today?'<circle cx="'+a.x.toFixed(1)+'" cy="'+a.y.toFixed(1)+'" r="5" fill="#1A1C20" stroke="#C6F135" stroke-width="2.5"/>':'<circle cx="'+a.x.toFixed(1)+'" cy="'+a.y.toFixed(1)+'" r="4.5" fill="#C6F135" stroke="#1A1C20" stroke-width="2"/>';
-      hit+='<rect data-a="pt" data-t="'+esc(o.lab(a.p))+'" x="'+(a.x-st/2).toFixed(1)+'" y="0" width="'+st.toFixed(1)+'" height="70" fill="transparent"/>'});
-    g='<svg viewBox="0 0 '+W+' 70" role="img" aria-label="Vývoj: '+esc(o.lab(P[0]))+', '+esc(o.lab(P[P.length-1]))+'"><path d="'+ln+' L'+q[q.length-1].x.toFixed(1)+',70 L'+q[0].x.toFixed(1)+',70 Z" fill="#C6F135" fill-opacity=".09"/><path d="'+ln+'" fill="none" stroke="#C6F135" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+hit+'</svg>'+
+      hit+='<rect data-a="pt" data-t="'+esc(o.lab(a.p))+'" x="'+(a.x-st/2).toFixed(1)+'" y="0" width="'+st.toFixed(1)+'" height="54" fill="transparent"/>'});
+    g='<svg viewBox="0 0 '+W+' 54" role="img" aria-label="Vývoj: '+esc(o.lab(P[0]))+', '+esc(o.lab(P[P.length-1]))+'"><path d="'+ln+' L'+q[q.length-1].x.toFixed(1)+',54 L'+q[0].x.toFixed(1)+',54 Z" fill="#C6F135" fill-opacity=".09"/><path d="'+ln+'" fill="none" stroke="#C6F135" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'+dots+hit+'</svg>'+
       '<div class="ax"><span>'+esc(o.lab(P[0]))+'</span><span>'+esc(o.lab(P[P.length-1]))+'</span></div><div class="pick" id="pgpick" hidden></div>'}
-  return '<div class="pg"><div class="top"><div class="ic '+o.tone+'" aria-hidden="true">'+o.ic+'</div><div style="min-width:0"><div class="t">'+esc(o.t)+'</div>'+(o.s?'<div class="s">'+esc(o.s)+'</div>':'')+'</div></div>'+g+'</div>';
+  return '<div class="pg" id="pg"><div class="top"><div class="ic '+o.tone+'" aria-hidden="true">'+o.ic+'</div><div style="min-width:0"><div class="t">'+esc(o.t)+'</div>'+(o.s?'<div class="s">'+esc(o.s)+'</div>':'')+'</div>'+(cur&&g?'<button class="gb" data-a="graf">'+(S.view.graf?'Skryť':'Graf')+'</button>':'')+'</div>'+g+'</div>';
 }
 function restCard(a){
   var r=a.rest||0;if(r<1)return '';var c=[];
@@ -358,6 +364,7 @@ function render(){
   app.className=cls;app.innerHTML=h;
   var key=v.n+(v.i!=null?v.i:'')+(v.id||'')+(v.key||'');
   if(key!==lastView){window.scrollTo(0,0);lastView=key}
+  if(v.n==='ex')fitSets();
 }
 function tabbar(on){
   function b(id,l,d){return '<button data-a="tab" data-v="'+id+'"'+(on===id?' class="on" aria-current="page"':'')+'>'+ico(d)+l+'</button>'}
@@ -393,6 +400,16 @@ function vWorkout(){
     '<div class="ctabar"><div><button class="btn'+(all?'':' sec')+'" data-a="finish">Ukončiť tréning</button></div></div>';
 }
 function stepper(f,label,val){return '<div class="srow"><span>'+esc(label)+'</span><span class="stp"><button data-a="step" data-f="'+f+'" data-d="-1" aria-label="Ubrať">−</button><button class="val" data-a="type" data-f="'+f+'" aria-label="Zadať presnú hodnotu">'+esc(val)+'</button><button data-a="step" data-f="'+f+'" data-d="1" aria-label="Pridať">+</button></span></div>'}
+/* karta Série má byť pri otvorení cviku vždy celá nad spodnou lištou */
+function fitSets(){
+  var c=document.getElementById('sets'),b=document.querySelector('.ctabar'),g=document.getElementById('pg'),m=document.getElementById('pvm');if(!c||!b)return;
+  function over(){return c.getBoundingClientRect().bottom+window.scrollY>b.getBoundingClientRect().top-4}
+  var v=S.view,hs=g&&g.querySelector('svg');
+  if(hs&&(v.slim||!v.cfg&&over())){v.slim=true;g.classList.add('can','slim')}
+  if(m&&(v.cut||!v.cfg&&over())){v.cut=true;m.classList.add('cut')}
+  if(g&&S.view.graf)g.classList.remove('slim');
+  if(m&&S.view.pvm)m.classList.remove('cut');
+}
 /* ---------- samostatný časovač pauzy: jedno ťuknutie = 45 s, po konci je hneď pripravený znova ---------- */
 var PZ=45000,pzT=null,pzShow=0,pzCtx=null,pzLock=null;
 function pzLeft(){var a=S.state&&S.state.active;return a&&a.pz?Math.min(PZ,a.pz-Date.now()):0}
@@ -430,12 +447,12 @@ function vEx(i){
   if(nx>=0){var n=a.items[nx];nxt='<button class="nxt" data-a="ex" data-i="'+nx+'"><div class="tile" aria-hidden="true">'+esc(n.emoji||'🏋️')+'</div><div class="grow"><div class="cap" style="color:var(--ac)">Ďalší cvik</div><div class="name">'+esc(n.name)+'</div></div><div class="right"><span style="font-size:15px;font-weight:600;white-space:nowrap">'+esc(fmtW(n))+'</span><span class="foot">'+n.sets+' × '+n.reps+'</span></div><span class="chev" aria-hidden="true">›</span></button>'}
   else nxt='<div class="nxt"><div class="grow"><div class="cap" style="color:var(--ac)">Ďalší cvik</div><div class="name">'+(x.done<x.sets?'Toto je posledný cvik':'Všetky cviky sú hotové')+'</div></div></div>';
   return '<div class="nav"><button class="link" data-a="go" data-v="workout">‹ Tréning</button><button class="link" data-a="swap">Vymeniť cvik</button></div>'+
-    '<div style="display:flex;align-items:center;gap:14px"><div class="tile" style="width:56px;height:56px;border-radius:16px;background:var(--s1);font-size:28px" aria-hidden="true">'+esc(x.emoji||'🏋️')+'</div><div style="min-width:0"><h1 style="font-size:26px">'+esc(x.name)+'</h1><div class="sub">'+x.sets+' '+pl(x.sets,'séria','série','sérií')+' × '+x.reps+' opakovaní</div></div></div>'+
+    '<div style="display:flex;align-items:center;gap:14px"><div class="tile" style="width:56px;height:56px;border-radius:16px;background:var(--s1);font-size:28px" aria-hidden="true">'+esc(x.emoji||'🏋️')+'</div><div style="min-width:0"><h1 style="font-size:26px">'+esc(x.name)+'</h1><button class="cfg" data-a="cfg" aria-expanded="'+(S.view.cfg?'true':'false')+'"><span>'+x.sets+' '+pl(x.sets,'séria','série','sérií')+' × '+x.reps+' opakovaní</span><b>'+(S.view.cfg?'Skryť':'Upraviť')+'</b></button></div></div>'+
     (sg?(sg.flag?'<div class="sug"><div><b>'+(sg.none?'Dnes pridaj váhu':'Dnes pridaj: '+esc(sg.text))+'</b><span>'+dshort(sg.end)+' si označil, že vieš ísť vyššie</span></div>'+(sg.none?'':'<button data-a="useSug">Použiť</button>')+'</div>':'<div class="sug"><div><b>Pripravený na '+esc(sg.text)+'</b><span>'+sg.n+'× po sebe si dal '+esc(sg.was)+'</span></div><button data-a="useSug">Použiť</button></div>'):'')+
-    (pv.memo?'<div class="card" style="padding:14px 16px;gap:6px"><span class="cap">Poznámka z minula · '+dshort(pv.memoEnd)+'</span><span class="memo" style="font-size:16px">'+esc(pv.memo)+'</span></div>':'')+progCard(x.key,x)+
-    '<div class="list">'+(x.w!=null?stepper('w',x.wl||(x.bar?'Váha (tyč +)':'Váha'),(x.w===0?'?':num(x.w))+' kg'):'')+(x.w2!=null?stepper('w2',x.w2l||'Váha 2',num(x.w2)+' kg'):'')+stepper('reps','Opakovania',String(x.reps))+stepper('sets','Počet sérií',String(x.sets))+'</div>'+
+    (pv.memo?'<div class="card" style="padding:14px 16px;gap:6px"><span class="cap">Poznámka z minula · '+dshort(pv.memoEnd)+'</span><span class="memo" id="pvm" data-a="pvm" style="font-size:16px">'+esc(pv.memo)+'</span></div>':'')+progCard(x.key,x)+
+    '<div class="list">'+(x.w!=null?stepper('w',x.wl||(x.bar?'Váha (tyč +)':'Váha'),(x.w===0?'?':num(x.w))+' kg'):'')+(x.w2!=null?stepper('w2',x.w2l||'Váha 2',num(x.w2)+' kg'):'')+(S.view.cfg||x.w==null?stepper('reps','Opakovania',String(x.reps)):'')+(S.view.cfg?stepper('sets','Počet sérií',String(x.sets)):'')+'</div>'+
     (x.note?'<div class="foot" style="padding:0 4px">Trvalá poznámka: '+esc(x.note)+'</div>':'')+
-    '<div class="card" style="padding:18px 16px"><div class="between" style="align-items:baseline"><span style="font-size:17px;font-weight:600">Série</span><span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div>'+(x.done<x.sets?'<button class="btn s2" data-a="tickAll" style="padding:13px">Všetky série hotové</button>':'')+(x.done>0?'<button class="link sm" data-a="untick" style="text-align:center;padding:0;min-height:44px">Vrátiť sériu</button>':'')+'</div>'+
+    '<div class="card" id="sets" style="padding:18px 16px"><div class="between" style="align-items:center"><span style="font-size:17px;font-weight:600">Série</span><span style="display:flex;align-items:center;gap:14px">'+(x.done>0?'<button class="link sm" data-a="untick" style="padding:0 4px;margin:-12px 0">Vrátiť sériu</button>':'')+'<span class="sub">'+Math.min(x.done,x.sets)+' z '+x.sets+'</span></span></div><div class="sets" style="grid-template-columns:repeat('+Math.min(x.sets,6)+',minmax(0,1fr))" role="img" aria-label="Hotové '+x.done+' z '+x.sets+' sérií">'+boxes+'</div>'+(x.done<x.sets?'<button class="btn s2" data-a="tickAll" style="padding:13px">Všetky série hotové</button>':'')+'</div>'+
     '<div class="list"><button class="orow" data-a="memo">'+(x.memo?'<span style="min-width:0"><span class="cap" style="display:block;margin-bottom:4px">Poznámka k dnešku</span><span class="memo" style="display:block">'+esc(x.memo)+'</span></span><span style="color:var(--ac);font-size:15px;flex-shrink:0">Upraviť</span>':'<span>Poznámka k dnešku</span><span style="color:var(--ac);font-size:15px;flex-shrink:0">Pridať</span>')+'</button>'+
       '<button class="orow" data-a="more" role="switch" aria-checked="'+(x.more?'true':'false')+'"><span>Nabudúce pridať '+(x.w==null?'opakovania':'váhu')+'</span><span class="sw'+(x.more?' on':'')+'" aria-hidden="true"><i></i></span></button></div>'+
     (x.more?'<div class="foot" style="padding:0 4px">Na ďalšom tréningu ti pri tomto cviku zasvieti, že máš pridať.</div>':'')+
@@ -524,6 +541,9 @@ var A={
   pickDay:function(){var h='<h2>Ktorý deň je na rade?</h2><div>';var cur=nextDay();S.days.forEach(function(d){h+='<button class="opt" data-a="setNext" data-id="'+esc(d.id)+'"><span>'+esc(d.name)+'</span>'+(cur&&cur.id===d.id?'<span class="pill">na rade</span>':'')+'</button>'});sheet(h+'</div><button class="btn s2" data-a="close">Zrušiť</button>')},
   setNext:function(d){S.state.next=d.id;saveState();closeSheet();render()},
   start:function(){var d=nextDay();if(!d||!d.ex.length)return;S.state.next=d.id;var rest=restDays();S.state.active={dayId:d.id,dayName:d.name,start:Date.now(),rest:rest||null,items:d.ex.map(function(e){return activeItem(e,d.id)})};saveState();go({n:'workout'})},
+  cfg:function(){S.view.cfg=!S.view.cfg;render()},
+  graf:function(){S.view.graf=!S.view.graf;render()},
+  pvm:function(){S.view.pvm=!S.view.pvm;render()},
   pz:function(){pzShow=0;S.state.active.pz=Date.now()+PZ;saveState();pzArm();pzRun()},
   tick:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done++;saveState();render()}},
   tickAll:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done=x.sets;saveState();render()}},
