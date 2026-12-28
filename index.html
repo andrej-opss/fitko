@@ -111,6 +111,14 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 .sw.on i{transform:translateX(20px)}
 .orow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;border-bottom:1px solid var(--sep);font-size:17px}
 .orow:last-child{border-bottom:0}
+.two-cta{display:flex;gap:8px}
+.two-cta .btn{flex:1 1 auto;width:auto;min-width:0;padding:17px 10px}
+.pz{position:relative;overflow:hidden;flex:0 0 128px;border-radius:16px;background:var(--s2);color:var(--tx);font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
+.pz i{position:absolute;left:0;top:0;bottom:0;width:0;background:#3A4716}
+.pz span{position:relative}
+.pz.run span{font-size:20px;font-weight:700;color:var(--ac)}
+.pz.end{background:var(--ac)}
+.pz.end span{color:var(--on);font-weight:700}
 .pg{background:var(--s1);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .pg .top{display:flex;align-items:center;gap:12px}
 .pg .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0;background:var(--s2);color:var(--t2)}
@@ -322,7 +330,7 @@ async function load(){
     S.state=st.exists?clone(st.data()):{};
     S.workouts=wq.docs.map(function(d){var o=clone(d.data());o.id=d.id;return o}).sort(function(a,b){return b.end-a.end});
     var bk=await db.doc('meta/backup').get();S.bk=bk.exists?bk.data():null;
-    S.ready=true;
+    S.ready=true;if(S.state.active&&S.state.active.pz)setTimeout(pzRun,0);
   }catch(e){console.error(e);S.err=e}
   clearTimeout(slow);S.slow=false;render();
 }
@@ -385,6 +393,30 @@ function vWorkout(){
     '<div class="ctabar"><div><button class="btn'+(all?'':' sec')+'" data-a="finish">Ukončiť tréning</button></div></div>';
 }
 function stepper(f,label,val){return '<div class="srow"><span>'+esc(label)+'</span><span class="stp"><button data-a="step" data-f="'+f+'" data-d="-1" aria-label="Ubrať">−</button><button class="val" data-a="type" data-f="'+f+'" aria-label="Zadať presnú hodnotu">'+esc(val)+'</button><button data-a="step" data-f="'+f+'" data-d="1" aria-label="Pridať">+</button></span></div>'}
+/* ---------- samostatný časovač pauzy: jedno ťuknutie = 45 s, po konci je hneď pripravený znova ---------- */
+var PZ=45000,pzT=null,pzShow=0,pzCtx=null,pzLock=null;
+function pzLeft(){var a=S.state&&S.state.active;return a&&a.pz?Math.min(PZ,a.pz-Date.now()):0}
+function pzIn(){var l=pzLeft();return l>0?'<i style="width:'+(l/PZ*100).toFixed(1)+'%"></i><span>0:'+(Math.ceil(l/1000)<10?'0':'')+Math.ceil(l/1000)+'</span>':Date.now()<pzShow?'<span>Ideš!</span>':'<span>Pauza 45 s</span>'}
+function pzCls(){return 'pz'+(pzLeft()>0?' run':Date.now()<pzShow?' end':'')}
+function pzBtn(){return '<button class="'+pzCls()+'" id="pz" data-a="pz" aria-label="Pauza 45 sekúnd">'+pzIn()+'</button>'}
+function pzDraw(){var b=document.getElementById('pz');if(b){b.className=pzCls();b.innerHTML=pzIn()}}
+function pzAwake(){try{if(navigator.wakeLock&&!pzLock)navigator.wakeLock.request('screen').then(function(l){pzLock=l;l.addEventListener('release',function(){if(pzLock===l)pzLock=null});if(pzLeft()<=0)pzSleep()},function(){})}catch(e){}}
+function pzSleep(){var l=pzLock;pzLock=null;if(l)try{l.release().catch(function(){})}catch(e){}}
+function pzCloseCtx(){var c=pzCtx;pzCtx=null;if(c)try{c.close().catch(function(){})}catch(e){}}
+/* zvuk sa musí pripraviť pri ťuknutí; „ambient" = nezastaví hudbu z inej appky */
+function pzArm(){pzCloseCtx();try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}try{var C=window.AudioContext||window.webkitAudioContext;if(C){pzCtx=new C();if(pzCtx.state!=='running')pzCtx.resume().catch(function(){})}}catch(e){pzCtx=null}}
+function pzBeep(){var c=pzCtx;if(!c)return;try{[0,.25,.5].forEach(function(d,i){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.02+d;o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(i===2?.4:.18));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.45)})}catch(e){}
+  setTimeout(function(){if(pzCtx===c)pzCloseCtx()},1500)}
+function pzTick(){
+  var a=S.state&&S.state.active;
+  if(!a||!a.pz){clearInterval(pzT);pzT=null;pzSleep();pzCloseCtx();pzDraw();return}
+  var l=a.pz-Date.now();
+  if(l<=0){clearInterval(pzT);pzT=null;delete a.pz;saveState();pzSleep();
+    if(l>-2000&&document.visibilityState==='visible'){pzShow=Date.now()+2500;pzBeep();setTimeout(pzDraw,2550)}else pzCloseCtx()}
+  pzDraw();
+}
+function pzRun(){clearInterval(pzT);pzT=setInterval(pzTick,200);pzAwake();pzTick()}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S.state&&S.state.active&&S.state.active.pz)pzRun()});
 function vEx(i){
   var a=S.state.active,x=a.items[i],sg=hint(x,x.key),pv=prevOf(x.key),boxes='',hist='',l=logsFor(x.key).slice(0,3);
   for(var s=0;s<x.sets;s++)boxes+='<div class="'+(s<x.done?'done':s===x.done?'now':'')+'">'+(s<x.done?CHECK:s+1)+'</div>';
@@ -408,7 +440,7 @@ function vEx(i){
       '<button class="orow" data-a="more" role="switch" aria-checked="'+(x.more?'true':'false')+'"><span>Nabudúce pridať '+(x.w==null?'opakovania':'váhu')+'</span><span class="sw'+(x.more?' on':'')+'" aria-hidden="true"><i></i></span></button></div>'+
     (x.more?'<div class="foot" style="padding:0 4px">Na ďalšom tréningu ti pri tomto cviku zasvieti, že máš pridať.</div>':'')+
     '<div class="list" style="padding:6px 16px"><div class="between" style="padding:10px 0 8px"><span class="cap">Naposledy</span></div>'+hist+'</div>'+
-    '<div class="ctabar"><div>'+nxt+cta+'</div></div>';
+    '<div class="ctabar"><div>'+nxt+'<div class="two-cta">'+pzBtn()+cta+'</div></div></div>';
 }
 function vDone(id){
   var w=S.workouts.find(function(o){return o.id===id});if(!w)return '<div class="center">Tréning sa nenašiel.</div><div class="ctabar"><div><button class="btn" data-a="tab" data-v="home">Zavrieť</button></div></div>';
@@ -492,6 +524,7 @@ var A={
   pickDay:function(){var h='<h2>Ktorý deň je na rade?</h2><div>';var cur=nextDay();S.days.forEach(function(d){h+='<button class="opt" data-a="setNext" data-id="'+esc(d.id)+'"><span>'+esc(d.name)+'</span>'+(cur&&cur.id===d.id?'<span class="pill">na rade</span>':'')+'</button>'});sheet(h+'</div><button class="btn s2" data-a="close">Zrušiť</button>')},
   setNext:function(d){S.state.next=d.id;saveState();closeSheet();render()},
   start:function(){var d=nextDay();if(!d||!d.ex.length)return;S.state.next=d.id;var rest=restDays();S.state.active={dayId:d.id,dayName:d.name,start:Date.now(),rest:rest||null,items:d.ex.map(function(e){return activeItem(e,d.id)})};saveState();go({n:'workout'})},
+  pz:function(){pzShow=0;S.state.active.pz=Date.now()+PZ;saveState();pzArm();pzRun()},
   tick:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done++;saveState();render()}},
   tickAll:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done=x.sets;saveState();render()}},
   untick:function(){var x=S.state.active.items[S.view.i];if(x.done>0){x.done--;saveState();render()}},
