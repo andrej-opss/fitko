@@ -117,6 +117,9 @@ h1{margin:0;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:-.02em
 .pg .gb{display:none;color:var(--ac);font-size:15px;min-height:44px;min-width:44px;margin:-6px 0 -6px auto;text-align:right;flex-shrink:0}
 .pg.can .gb{display:block}
 .memo.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.flash{position:fixed;inset:0;z-index:99;background:#FFD60A;color:#0E0F11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;text-align:center}
+.flash b{font-size:44px;line-height:1.1;font-weight:800}
+.flash span{font-size:19px;font-weight:600}
 .two-cta{display:flex;gap:8px}
 .two-cta .btn{flex:1 1 auto;width:auto;min-width:0;padding:17px 10px}
 .pz{position:relative;overflow:hidden;flex:0 0 128px;border-radius:16px;background:var(--s2);color:var(--tx);font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none}
@@ -410,12 +413,12 @@ function fitSets(){
   if(g&&S.view.graf)g.classList.remove('slim');
   if(m&&S.view.pvm)m.classList.remove('cut');
 }
-/* ---------- samostatný časovač pauzy: jedno ťuknutie = 45 s, po konci je hneď pripravený znova ---------- */
-var PZ=45000,pzT=null,pzShow=0,pzCtx=null,pzLock=null;
+/* ---------- časovač: jedno ťuknutie = séria hotová + 45 s pauza, po konci je hneď pripravený znova ---------- */
+var tkT=0,pkT=0,pkI=-1,PZ=45000,pzT=null,pzShow=0,pzCtx=null,pzLock=null;
 function pzLeft(){var a=S.state&&S.state.active;return a&&a.pz?Math.min(PZ,a.pz-Date.now()):0}
 function pzIn(){var l=pzLeft();return l>0?'<i style="width:'+(l/PZ*100).toFixed(1)+'%"></i><span>0:'+(Math.ceil(l/1000)<10?'0':'')+Math.ceil(l/1000)+'</span>':Date.now()<pzShow?'<span>Ideš!</span>':'<span>Pauza 45 s</span>'}
 function pzCls(){return 'pz'+(pzLeft()>0?' run':Date.now()<pzShow?' end':'')}
-function pzBtn(){return '<button class="'+pzCls()+'" id="pz" data-a="pz" aria-label="Pauza 45 sekúnd">'+pzIn()+'</button>'}
+function pzBtn(){return '<button class="'+pzCls()+'" id="pz" data-a="pz" aria-label="Séria hotová a pauza 45 sekúnd">'+pzIn()+'</button>'}
 function pzDraw(){var b=document.getElementById('pz');if(b){b.className=pzCls();b.innerHTML=pzIn()}}
 function pzAwake(){try{if(navigator.wakeLock&&!pzLock)navigator.wakeLock.request('screen').then(function(l){pzLock=l;l.addEventListener('release',function(){if(pzLock===l)pzLock=null});if(pzLeft()<=0)pzSleep()},function(){})}catch(e){}}
 function pzSleep(){var l=pzLock;pzLock=null;if(l)try{l.release().catch(function(){})}catch(e){}}
@@ -424,12 +427,16 @@ function pzCloseCtx(){var c=pzCtx;pzCtx=null;if(c)try{c.close().catch(function()
 function pzArm(){pzCloseCtx();try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}try{var C=window.AudioContext||window.webkitAudioContext;if(C){pzCtx=new C();if(pzCtx.state!=='running')pzCtx.resume().catch(function(){})}}catch(e){pzCtx=null}}
 function pzBeep(){var c=pzCtx;if(!c)return;try{[0,.25,.5].forEach(function(d,i){var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+.02+d;o.type='sine';o.frequency.value=i===2?1320:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(i===2?.4:.18));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.45)})}catch(e){}
   setTimeout(function(){if(pzCtx===c)pzCloseCtx()},1500)}
+/* celá obrazovka na 2 s zožltne; ťuknutie ju zavrie skôr */
+var flT=null;
+function flashOff(){clearTimeout(flT);var f=document.getElementById('flash');if(f)f.remove()}
+function flashOn(){flashOff();var f=document.createElement('button');f.id='flash';f.className='flash';f.dataset.a='flashOff';f.setAttribute('role','alert');f.innerHTML='<b>Ideš!</b><span>Pauza skončila</span>';document.body.appendChild(f);flT=setTimeout(flashOff,2000)}
 function pzTick(){
   var a=S.state&&S.state.active;
   if(!a||!a.pz){clearInterval(pzT);pzT=null;pzSleep();pzCloseCtx();pzDraw();return}
   var l=a.pz-Date.now();
   if(l<=0){clearInterval(pzT);pzT=null;delete a.pz;saveState();pzSleep();
-    if(l>-2000&&document.visibilityState==='visible'){pzShow=Date.now()+2500;pzBeep();setTimeout(pzDraw,2550)}else pzCloseCtx()}
+    if(l>-2000&&document.visibilityState==='visible'){pzShow=Date.now()+2500;pzBeep();flashOn();setTimeout(pzDraw,2550)}else pzCloseCtx()}
   pzDraw();
 }
 function pzRun(){clearInterval(pzT);pzT=setInterval(pzTick,200);pzAwake();pzTick()}
@@ -542,12 +549,21 @@ var A={
   setNext:function(d){S.state.next=d.id;saveState();closeSheet();render()},
   start:function(){var d=nextDay();if(!d||!d.ex.length)return;S.state.next=d.id;var rest=restDays();S.state.active={dayId:d.id,dayName:d.name,start:Date.now(),rest:rest||null,items:d.ex.map(function(e){return activeItem(e,d.id)})};saveState();go({n:'workout'})},
   cfg:function(){S.view.cfg=!S.view.cfg;render()},
+  flashOff:function(){flashOff()},
   graf:function(){S.view.graf=!S.view.graf;render()},
   pvm:function(){S.view.pvm=!S.view.pvm;render()},
-  pz:function(){pzShow=0;S.state.active.pz=Date.now()+PZ;saveState();pzArm();pzRun()},
-  tick:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done++;saveState();render()}},
+  /* časovač = séria hotová + 45 s pauza. Poistky proti dvojitému zarátaniu: ťuk do 10 s od spustenia sa neráta;
+     ak si sériu práve odfajkol zeleným tlačidlom (do 15 s), časovač už len spustí pauzu */
+  pz:function(){
+    var a=S.state.active,x=a.items[S.view.i],n=Date.now(),l=pzLeft();
+    if(l>PZ-10000)return;
+    if(x.done<x.sets&&!(n-tkT<15000)){x.done++;pkT=n;pkI=S.view.i}
+    tkT=0;pzShow=0;var t=totals(a);
+    if(pkT===n&&t.d>=t.t){delete a.pz;saveState();render();return}
+    a.pz=n+PZ;saveState();pzArm();render();pzRun()},
+  tick:function(){var x=S.state.active.items[S.view.i];if(Date.now()-pkT<10000&&pkI===S.view.i){toast('Túto sériu už označil časovač.');return}if(x.done<x.sets){x.done++;tkT=Date.now();saveState();render()}},
   tickAll:function(){var x=S.state.active.items[S.view.i];if(x.done<x.sets){x.done=x.sets;saveState();render()}},
-  untick:function(){var x=S.state.active.items[S.view.i];if(x.done>0){x.done--;saveState();render()}},
+  untick:function(){var a=S.state.active,x=a.items[S.view.i];if(x.done>0){x.done--;tkT=pkT=0;pzShow=0;delete a.pz;saveState();render()}},
   step:function(d){var x=S.state.active.items[S.view.i],f=d.f,dir=+d.d;if(f==='reps')x.reps=Math.max(1,x.reps+dir);else if(f==='sets'){var ns=Math.min(12,Math.max(1,x.sets+dir));if(ns<x.done){toast('Túto sériu už máš odfajknutú. Najprv ju vráť.');return}x.sets=ns}else x[f]=Math.max(0,Math.round((x[f]+dir*(x.step||2.5))*100)/100);saveState();render()},
   type:function(d){var x=S.state.active.items[S.view.i],f=d.f;sheet('<h2>'+(f==='reps'?'Opakovania':f==='sets'?'Série':'Presná váha v kg')+'</h2>'+fld('f_val',f==='reps'?'Počet opakovaní':f==='sets'?'Počet sérií':'Váha v kg',x[f],'number',' data-focus="1"')+'<button class="btn" data-a="typeOk" data-f="'+f+'">Uložiť</button><button class="btn s2" data-a="close">Zrušiť</button>')},
   typeOk:function(d){var v=gn('f_val');if(v==null||v<0){toast('Zadaj číslo.');return}var x=S.state.active.items[S.view.i];if(d.f==='sets')x.sets=Math.min(12,Math.max(1,x.done,Math.round(v)));else x[d.f]=d.f==='reps'?Math.max(1,Math.round(v)):v;saveState();closeSheet();render()},
