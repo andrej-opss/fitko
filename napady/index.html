@@ -59,7 +59,7 @@ h1{margin:4px 0 0;font-family:'Inter Tight',sans-serif;font-weight:800;font-size
 .empty{background:var(--card);border-radius:16px;padding:22px 16px;color:var(--t2);font-size:15px;line-height:1.45;text-align:center}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));height:54px;padding:0 24px;border-radius:27px;background:var(--yl);border:2px solid var(--tx);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E2E2DF;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;font-size:11px;font-weight:500;color:var(--t2)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1 1 0;max-width:92px;min-width:0;font-size:11px;font-weight:500;color:var(--t2)}
 nav .ic{width:52px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center}
 nav button.on{color:var(--tx);font-weight:700}
 nav button.on .ic{background:var(--yl)}
@@ -127,22 +127,54 @@ textarea{width:100%;min-height:110px;resize:none;overflow-y:hidden;background:va
 .mvrow .pill{justify-content:center;height:44px}
 .setup input{width:100%;height:50px;border-radius:12px;border:2px solid var(--tx);background:#fff;padding:0 14px;font-size:16px}
 .sync{font-size:12px;color:var(--t2)}
+.dtag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:6px;background:var(--yl);border:1.5px solid var(--tx);font-size:12px;font-weight:700;white-space:nowrap}
+.dtag.old{background:#fff;color:var(--t2);border-color:#8C8C88}
+.daily{flex-direction:row;align-items:center;gap:12px;padding:12px 14px}
+.week{display:flex;flex-direction:column;gap:8px}
+.wk{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.wk b{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.4px}
+.wk span{font-size:13px;font-weight:500;color:var(--t2)}
+.drow{display:flex;gap:10px;align-items:stretch}
+.sheet>*{flex-shrink:0}
+input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
+input[type=time]::-webkit-date-and-time-value{text-align:left}
+.dbox{width:60px;flex:none;border-radius:14px;border:1.5px dashed #B9B9B4;color:var(--t2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 0;min-height:64px}
+.dbox i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.dbox b{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.5px;white-space:nowrap}
+.dbox.full{background:var(--yl);border:2px solid var(--tx);color:var(--tx)}
+.dbox.sent{background:var(--tx);border:2px solid var(--tx);color:#fff}
+.dcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.drow .idea{flex:1}
+.slot{flex:1;border:1.5px dashed #B9B9B4;border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.slot .st{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.slot .sw{font-size:15px;font-weight:600;line-height:1.3;color:var(--tx);overflow-wrap:anywhere}
+.slot .plus{width:34px;height:34px;border-radius:17px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;flex:none}
+.tm{font-size:12px;font-weight:500;color:var(--t2);line-height:1.35}
+.today{font-size:11px;font-weight:700;letter-spacing:.4px}
+.more{height:44px;font-weight:600;font-size:15px;color:var(--t2);width:100%}
+.pday{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:20px;letter-spacing:-.4px}
+.who2{font-size:14px;color:var(--t2);line-height:1.4}
+.datechip{position:relative;display:flex;align-items:center;gap:6px}
+.datechip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0}
+.dchip.on{background:var(--yl);color:var(--tx);border:2px solid var(--tx)}
+.pick{display:flex;flex-direction:column;gap:8px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--field)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
-const APP_V = '11'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
+const APP_V = '12'; // pri každej úprave zvýšiť – telefóny si podľa toho stiahnu novú verziu
 // ---------- nastavenie ----------
 const LS = {cfg: 'fj.cfg', cache: 'fj.cache'};
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 let cfg = get(LS.cfg, null);
-let data = get(LS.cache, {napad: [], feedback: [], uspech: [], tvorba: []});
+let data = get(LS.cache, {napad: [], feedback: [], uspech: [], tvorba: [], plan: []});
 if (!data.tvorba) data.tvorba = [];
+if (!data.plan) data.plan = [];
 let serverV = get('fj.sv', 2);
-const ui = {reorder: false, tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetko', textId: null, ver: 0, loading: false, error: ''};
+const ui = {reorder: false, tab: 'napad', fNapad: 'vsetko', fFeedback: 'vsetko', fTvorba: 'vsetko', fPlan: 'kalendar', weeks: 4, textId: null, ver: 0, loading: false, error: ''};
 const imgCache = {};
 
 const FORMATS = {
@@ -163,6 +195,7 @@ const IC = {
   napad: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
   feedback: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
   tvorba: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  plan: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   back: '<path d="M15 18l-6-6 6-6"/>',
   uspech: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
@@ -209,7 +242,7 @@ async function refresh(quiet) {
   ui.loading = true; if (!quiet) render();
   try {
     const j = await api({action: 'list'});
-    data = j.data; if (!data.tvorba) data.tvorba = []; put(LS.cache, data); ui.error = '';
+    data = j.data; if (!data.tvorba) data.tvorba = []; if (!data.plan) data.plan = []; put(LS.cache, data); ui.error = '';
     serverV = j.v || 2; put('fj.sv', serverV);
   } catch (e) { ui.error = 'Nepodarilo sa načítať: ' + e.message; }
   ui.loading = false; render();
@@ -223,19 +256,22 @@ function render() {
   if (t === 'napad') h = viewNapady();
   if (t === 'feedback') h = viewFeedback();
   if (t === 'uspech') h = viewUspechy();
+  if (t === 'plan') h = viewPlan();
   if (t === 'tvorba') h = ui.textId ? viewText() : viewTvorba();
   if (ui.error) h += `<div class="empty">${esc(ui.error)}<br><button class="link" data-act="retry" style="color:#111;font-weight:700">Skúsiť znova</button></div>`;
   $('#app').innerHTML = h + `<div class="ver">verzia ${APP_V}</div>`;
   let chrome = $('#chrome');
   if (!chrome) { chrome = document.createElement('div'); chrome.id = 'chrome'; document.body.appendChild(chrome); }
   if (t === 'tvorba' && ui.textId) { chrome.innerHTML = ''; bindText(); growAll($('#app')); return; }
-  chrome.innerHTML = `${ui.reorder ? '' : `<button class="fab" data-act="${t === 'tvorba' ? 'newtext' : 'new'}">${svg('plus', 20, 2.6)}${t === 'tvorba' ? 'Nový text' : 'Zapísať'}</button>`}
-  <nav>${[['napad', 'Nápady'], ['tvorba', 'Tvorba'], ['feedback', 'Feedback'], ['uspech', 'Úspechy']].map(([k, n]) =>
+  const rules = t === 'plan' && ui.fPlan === 'pravidla';
+  chrome.innerHTML = `${ui.reorder ? '' : `<button class="fab" data-act="${t === 'tvorba' ? 'newtext' : rules ? 'newplan' : 'new'}">${svg('plus', 20, 2.6)}${t === 'tvorba' ? 'Nový text' : rules ? 'Pridať deň' : 'Zapísať'}</button>`}
+  <nav>${[['napad', 'Nápady'], ['tvorba', 'Tvorba'], ...(canPlan() ? [['plan', 'Plán']] : []), ['feedback', 'Feedback'], ['uspech', 'Úspechy']].map(([k, n]) =>
     `<button class="${t === k ? 'on' : ''}" data-tab="${k}" aria-current="${t === k ? 'page' : 'false'}"><span class="ic">${svg(k)}</span>${n}</button>`).join('')}</nav>`;
   if (t === 'uspech') loadShots();
 }
 
 const canOrder = () => serverV >= 5;
+const canPlan = () => serverV >= 6;
 function head(kick, title, sortable) {
   const btn = sortable && canOrder() ? `<button class="pill rbtn ${ui.reorder ? 'on' : ''}" data-act="reorder">${svg(ui.reorder ? 'check' : 'sort', 16, 2.2)}${ui.reorder ? 'Hotovo' : 'Poradie'}</button>` : '';
   return `<div><div class="kick">${esc(kick)}${ui.loading ? ' · <span class="sync">načítavam…</span>' : ''}</div>
@@ -270,7 +306,7 @@ function viewNapady() {
   h += open.length ? `<div class="stack">${open.map(x => `
     <div class="card idea">
       <button class="body" data-edit="napad" data-id="${esc(x.id)}">
-        <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
+        <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}${dateTag(x)}</span>
         <span class="ttl">${esc(x.text)}</span>
         ${x.note ? `<span class="notep">${svg('note', 14)}<span>${esc(x.note)}</span></span>` : ''}
       </button>
@@ -315,6 +351,135 @@ function viewUspechy() {
       ${(x.images || []).length ? `<span class="shots">${x.images.map(id => `<img class="shot" data-img="${esc(id)}" alt="Screenshot" data-view="${esc(id)}">`).join('')}</span>` : ''}
     </button>`).join('')}</div>`;
 }
+
+// ---------- plán: čoho sa držíme + čo kedy ide ----------
+// Dátum je vždy slovenský deň (tak sa publikuje), nech sú práve kdekoľvek.
+const DAYS = ['', 'Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa'];
+const DSH = ['', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+const todaySK = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Bratislava', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const dow = iso => new Date(iso + 'T12:00:00Z').getUTCDay() || 7;
+const dm = iso => +iso.slice(8) + '. ' + +iso.slice(5, 7) + '.';
+const dayLabel = iso => DSH[dow(iso)] + ' ' + dm(iso);
+const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+const slotFormat = r => /karusel|carousel/i.test(r.text) ? 'karusel' : /reel/i.test(r.text) ? 'reel' : '';
+const isDaily = r => +r.day === 0;
+const slots = () => data.plan.filter(r => !isDaily(r)).sort((a, b) => a.day - b.day || String(a.time).localeCompare(String(b.time)));
+// „18:00 SK · u vás o polnoci“ – druhá časť len keď telefón nie je v slovenskom čase
+function times(iso, time) {
+  if (!/^\d{1,2}:\d{2}$/.test(time || '')) return '';
+  const off = ms => Date.parse(new Date(ms).toLocaleString('sv-SE', {timeZone: 'Europe/Bratislava'}).replace(' ', 'T') + 'Z') - Math.floor(ms / 1000) * 1000;
+  const g = Date.parse(iso + 'T' + time.padStart(5, '0') + ':00Z'), d = new Date(g - off(g - off(g)));
+  const loc = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (loc === time.replace(/^0/, '')) return time;
+  if (loc === '0:00') return time + ' SK · u vás o polnoci';
+  const wd = d.getDay() || 7;
+  return time + ' SK · u vás ' + loc + (wd !== dow(iso) ? ' (' + DSH[wd].toLowerCase() + ')' : '');
+}
+function dateTag(x) {
+  if (!canPlan() || !isDate(x.date)) return '';
+  return `<span class="dtag ${x.date < todaySK() ? 'old' : ''}">${svg('plan', 13, 2.4)}${dayLabel(x.date)}</span>`;
+}
+function planCard(x, time) {
+  return `<div class="card idea">
+    <button class="body" data-edit="napad" data-id="${esc(x.id)}">
+      <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span>
+      <span class="ttl">${esc(x.text)}</span>
+      ${x.done ? '<span class="tm">Je vonku</span>' : time ? `<span class="tm">${esc(time)}</span>` : ''}
+    </button>
+    <button class="check" data-done="${esc(x.id)}" aria-label="${x.done ? 'Vrátiť medzi nápady' : 'Označiť, že je vonku'}">${x.done ? `<span class="dot">${svg('check', 16, 3, '#EEFF3D')}</span>` : '<span class="ring"></span>'}</button></div>`;
+}
+function dayRow(iso, items, rules, today, late) {
+  const box = c => `<div class="dbox ${c}"><i>${DSH[dow(iso)]}</i><b>${dm(iso)}</b>${iso === today ? '<span class="today">DNES</span>' : ''}</div>`;
+  if (items.length) return `<div class="drow">${box(late ? '' : items.every(x => x.done) ? 'sent' : 'full')}<div class="dcol">${items.map((x, i) => planCard(x, rules[i] || rules[0] ? times(iso, (rules[i] || rules[0]).time) : '')).join('')}</div></div>`;
+  return rules.map(r => `<div class="drow">${box('')}<button class="slot" data-slot="${iso}" data-rule="${esc(r.id)}">
+    <span class="st"><span class="sw">${esc(r.text)}</span><span class="tm">${esc(times(iso, r.time))}</span></span>
+    <span class="plus" aria-hidden="true">${svg('plus', 18, 2.4)}</span></button></div>`).join('');
+}
+function viewPlan() {
+  const sub = [['kalendar', 'Čo kedy ide'], ['pravidla', 'Content plán']];
+  const h = head('Čo, kedy a pre koho', 'Plán') + `<div class="chips">${sub.map(([k, n]) =>
+    `<button class="chip ${ui.fPlan === k ? 'on' : ''}" data-filter="fPlan" data-val="${k}">${n}</button>`).join('')}</div>`;
+  return h + (ui.fPlan === 'pravidla' ? viewRules() : viewCalendar());
+}
+function viewCalendar() {
+  const today = todaySK(), mon = addDays(today, 1 - dow(today)), rules = slots();
+  const dated = byOrder(data.napad).filter(x => isDate(x.date));
+  const late = dated.filter(x => !x.done && x.date < mon).sort((a, b) => a.date.localeCompare(b.date));
+  const last = dated.reduce((m, x) => x.date > m ? x.date : m, mon);
+  const n = Math.max(ui.weeks, Math.floor((Date.parse(last) - Date.parse(mon)) / 6048e5) + 1);
+  let h = data.plan.filter(isDaily).map(r => `<button class="card daily" data-rule-edit="${esc(r.id)}">
+    <span class="dtag">Denne</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;line-height:1.3">${esc(r.text)}</span><span class="tm">${esc(times(today, r.time))}</span></span></button>`).join('');
+  if (late.length) h += `<div class="week"><div class="wk"><b>Nevyšlo, čo ďalej?</b><span>ťukni a daj nový deň</span></div>${late.map(x => dayRow(x.date, [x], [], today, true)).join('')}</div>`;
+  for (let w = 0; w < n; w++) {
+    const start = addDays(mon, w * 7); let rows = '';
+    for (let i = 0; i < 7; i++) {
+      const iso = addDays(start, i), items = dated.filter(x => x.date === iso), rs = rules.filter(r => +r.day === i + 1);
+      if (!items.length && (iso < today || !rs.length)) continue;
+      rows += dayRow(iso, items, rs, today);
+    }
+    h += `<div class="week"><div class="wk"><b>${w === 0 ? 'Tento týždeň' : w === 1 ? 'Budúci týždeň' : dm(start) + ' – ' + dm(addDays(start, 6))}</b>${w < 2 ? `<span>${dm(start)} – ${dm(addDays(start, 6))}</span>` : ''}</div>${rows || '<div class="tm">Už nič.</div>'}</div>`;
+  }
+  return h + `<button class="more" data-act="moreweeks">Ďalšie týždne</button>`;
+}
+function viewRules() {
+  const today = todaySK(), all = [...slots(), ...data.plan.filter(isDaily)];
+  if (!all.length) return `<div class="empty">Zatiaľ prázdne. Ťukni na Pridať deň.</div>`;
+  return `<div class="stack">${all.map(r => {
+    const iso = isDaily(r) ? today : addDays(today, (+r.day - dow(today) + 7) % 7);
+    return `<button class="card" data-rule-edit="${esc(r.id)}">
+      <span style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="pday"><span class="hl" style="padding:0 5px">${isDaily(r) ? 'Denne' : DAYS[r.day]}</span></span><span class="tm" style="font-size:13px">${esc(times(iso, r.time))}</span></span>
+      <span class="ttl">${esc(r.text)}</span>
+      ${r.note ? `<span class="who2">Pre koho: ${esc(r.note)}</span>` : ''}</button>`;
+  }).join('')}</div>`;
+}
+// najbližšie voľné dni z content plánu
+function freeDays(count, skipId) {
+  const out = [], today = todaySK(), rules = slots();
+  for (let i = 0; i < 60 && out.length < count; i++) {
+    const iso = addDays(today, i);
+    if (rules.some(r => +r.day === dow(iso)) && !data.napad.some(x => x.date === iso && x.id !== skipId)) out.push(iso);
+  }
+  return out;
+}
+function openPicker(iso, ruleId) {
+  const r = data.plan.find(x => x.id === ruleId) || {text: ''}, f = slotFormat(r);
+  const free = byOrder(data.napad).filter(x => !x.done && !isDate(x.date));
+  const fit = free.filter(x => f && x.format === f), rest = free.filter(x => !fit.includes(x));
+  const row = x => `<button class="pick" data-assign="${esc(x.id)}" data-day="${iso}">
+    <span class="tags">${x.format ? `<span class="tag ${esc(x.format)}">${esc(FNAME[x.format] || x.format)}</span>` : ''}${topicIcons(x)}</span><span class="ttl">${esc(x.text)}</span></button>`;
+  let el = $('#sheet'); if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
+  sheet = {mode: 'pick', format: f, date: iso};
+  el.innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="Vybrať nápad">
+    <div class="grab"></div>
+    <div class="shead"><h2><span class="hl" style="padding:0 4px">${DAYS[dow(iso)]} ${dm(iso)}</span></h2><button class="link" data-act="close">Zrušiť</button></div>
+    <div class="who2">${esc(r.text)}${r.note ? `<br>Pre koho: ${esc(r.note)}` : ''}</div>
+    <button class="pill" style="height:48px;justify-content:center;border:2px solid var(--tx)" data-act="newonday">${svg('plus', 18, 2.4)}Nový nápad na tento deň</button>
+    ${fit.length ? `<div class="stack"><div class="cap">${FNAME[f]} z nápadov</div>${fit.map(row).join('')}</div>` : ''}
+    ${rest.length ? `<div class="stack"><div class="cap">${fit.length ? 'Ostatné nápady' : 'Nápady bez dátumu'}</div>${rest.map(row).join('')}</div>` : ''}
+  </div></div>`;
+  bindSwipe(el.querySelector('.sheet'));
+}
+async function setDate(id, iso) {
+  const x = data.napad.find(n => n.id === id); if (!x) return;
+  const old = x.date; x.date = iso; closeSheet(); render();
+  try { const j = await api({action: 'update', type: 'napad', id, date: iso}); Object.assign(x, j.item); put(LS.cache, data); toast('Ide v ' + ['', 'pondelok', 'utorok', 'stredu', 'štvrtok', 'piatok', 'sobotu', 'nedeľu'][dow(iso)] + ' ' + dm(iso)); }
+  catch (e) { x.date = old; render(); toast('Neuložilo sa: ' + e.message); }
+}
+function dateField(s) {
+  const opts = s.dateOpts;
+  return `<div class="stack"><div class="lbl">Kedy ide von (nepovinné)</div><div class="chips" id="dates" style="margin:0;padding:0;flex-wrap:wrap">${opts.map(d =>
+    `<button class="chip dchip ${s.date === d ? 'on' : ''}" data-date="${d}" aria-pressed="${s.date === d}">${dayLabel(d)}</button>`).join('')}
+    <label class="chip dchip datechip ${s.date && !opts.includes(s.date) ? 'on' : ''}">${svg('plan', 16)}<span id="dl">${s.date && !opts.includes(s.date) ? dayLabel(s.date) : 'Iný deň'}</span><input type="date" id="zd" aria-label="Vybrať iný deň" value="${s.date || ''}"></label></div></div>`;
+}
+// len prepne vzhľad – prekreslením by sa na iPhone zavrel výber dátumu
+function syncDate() {
+  const s = sheet, other = s.date && !s.dateOpts.includes(s.date);
+  document.querySelectorAll('#dates [data-date]').forEach(b => { const on = b.dataset.date === s.date; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#dates .datechip').classList.toggle('on', !!other);
+  $('#dl').textContent = other ? dayLabel(s.date) : 'Iný deň';
+}
+const ruleSheet = r => openSheet({mode: r ? 'edit' : 'new', type: 'plan', id: r && r.id, format: '', text: r ? r.text : '', note: r ? r.note || '' : '', day: r ? String(r.day) : '', time: r ? r.time : '18:00', keep: [], add: []});
 
 // ---------- tvorba: texty s verziami ----------
 const sortUpd = a => [...a].sort((x, y) => String(y.updated || y.created).localeCompare(String(x.updated || x.created)));
@@ -476,9 +641,12 @@ async function loadShots() {
 
 // ---------- zápis / úprava ----------
 let sheet = null; // {mode, type, id, format, text, keep:[], add:[]}
+const sig = s => JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length, s.topics, s.date || '', s.day, s.time]);
 function openSheet(s) {
   s.topics = s.topics || [];
-  s.orig = JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length, s.topics]);
+  s.back = ui.tab === 'plan' ? 'plan' : s.type;
+  if (s.type !== 'plan') { s.date = s.date || ''; s.dateOpts = freeDays(4, s.id); if (s.date && s.date >= todaySK() && !s.dateOpts.includes(s.date)) s.dateOpts = [s.date, ...s.dateOpts.slice(0, 3)].sort(); }
+  s.orig = sig(s);
   sheet = s; drawSheet();
   const ta = $('#zt'); if (ta && s.mode === 'new') ta.focus();
 }
@@ -542,24 +710,30 @@ function closeSheet() {
 function drawSheet() {
   let el = $('#sheet');
   if (!el) { el = document.createElement('div'); el.id = 'sheet'; document.body.appendChild(el); }
-  const s = sheet, isNew = s.mode === 'new', isText = s.type === 'tvorba';
+  const s = sheet, isNew = s.mode === 'new', isText = s.type === 'tvorba', isPlan = s.type === 'plan';
   const formats = FORMATS[s.type];
-  const word = isText ? 'text' : 'zápis';
+  const word = isText ? 'text' : isPlan ? 'deň' : 'zápis';
   const old = el.querySelector('.sheet'), pos = old ? old.scrollTop : 0; // výber formátu či témy neposunie okno
   el.innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true" aria-label="${isNew ? 'Nový ' + word : 'Upraviť'}">
     <div class="grab"></div>
     <div class="shead"><h2>${isNew ? `Nový <span class="hl" style="padding:0 4px">${word}</span>` : 'Upraviť'}</h2><button class="link" data-act="close">Zrušiť</button></div>
-    ${isText ? `<div class="stack"><label class="lbl" for="zt">Názov</label>
+    ${isPlan ? `<div class="stack"><div class="lbl">Ktorý deň?</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${[1, 2, 3, 4, 5, 6, 7, 0].map(k =>
+      `<button class="chip dchip ${s.day === String(k) ? 'on' : ''}" data-wday="${k}">${k ? DAYS[k] : 'Denne'}</button>`).join('')}</div></div>
+      <div class="stack"><label class="lbl" for="zh">O koľkej (slovenský čas)</label><input id="zh" class="tinput" type="time" value="${esc(s.time)}"></div>
+      <div class="stack"><label class="lbl" for="zt">Čo pridávame</label><textarea id="zt" rows="2" style="min-height:76px">${esc(s.text)}</textarea></div>
+      <div class="stack"><label class="lbl" for="zn">Pre koho (nepovinné)</label><textarea id="zn" class="notetext" style="min-height:60px;border:2px solid var(--bd);background:var(--field)">${esc(s.note)}</textarea></div>`
+    : isText ? `<div class="stack"><label class="lbl" for="zt">Názov</label>
       <input id="zt" class="tinput" value="${esc(s.text)}" placeholder="Napr. Umelý vodopád" autocomplete="off"></div>`
     : `<div class="stack"><label class="lbl" for="zt">Napíš alebo nadiktuj</label>
       <textarea id="zt" rows="4">${esc(s.text)}</textarea>
       <div class="hint">${svg('mic', 16)}Diktovanie: mikrofón na klávesnici</div></div>`}
-    ${isNew && !isText ? `<div class="stack"><div class="lbl">Čo to je?</div><div class="types">${[['uspech', 'Úspech'], ['napad', 'Nápad'], ['feedback', 'Feedback']].map(([k, n]) =>
+    ${isNew && !isText && !isPlan && !s.fixed ? `<div class="stack"><div class="lbl">Čo to je?</div><div class="types">${[['uspech', 'Úspech'], ['napad', 'Nápad'], ['feedback', 'Feedback']].map(([k, n]) =>
       `<button class="type ${s.type === k ? 'on' : ''}" data-type="${k}">${svg(k, 20)}${n}</button>`).join('')}</div></div>` : ''}
     ${formats ? `<div class="stack"><div class="lbl">Formát</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${formats.map(([k, n]) =>
       `<button class="chip ${s.format === k ? 'on' : ''}" data-format="${k}">${n}</button>`).join('')}</div></div>` : ''}
     ${hasTopics(s.type) ? `<div class="stack"><div class="lbl">Téma (môžeš viac, nepovinné)</div><div class="chips" style="margin:0;padding:0;flex-wrap:wrap">${TOPICS.map(([k, n]) =>
       `<button class="chip topic ${s.topics.includes(k) ? 'on' : ''}" data-topic="${k}" aria-pressed="${s.topics.includes(k)}">${svg(k, 16, 2)}${n}</button>`).join('')}</div></div>` : ''}
+    ${s.type === 'napad' && canPlan() ? dateField(s) : ''}
     ${(s.type === 'napad' || s.type === 'feedback') && serverV >= 3 ? `<div class="stack"><label class="lbl" for="zn">Poznámky (nepovinné)</label>
       <textarea id="zn" class="notetext" style="border:2px solid var(--bd);background:var(--field)" placeholder="${s.type === 'napad' ? 'Scéna, dĺžka, ako si to predstavujeme…' : 'Podrobnejšie – čo presne nesedelo, čo skúsiť nabudúce…'}">${esc(s.note || '')}</textarea></div>` : ''}
     ${s.type === 'uspech' ? `<div class="stack"><div class="lbl">Screenshot (nepovinné)</div><div class="thumbs">
@@ -569,10 +743,15 @@ function drawSheet() {
     <div class="stack" style="gap:10px">
       ${isNew ? `<div class="who">Zapisuje: ${esc(cfg.author)}</div>` : ''}
       <button class="save" data-act="save">${isNew && isText ? 'Začať písať' : 'Uložiť'}</button>
-      ${!isNew && canOrder() ? `<div class="mvrow"><button class="pill" data-act="totop">${svg('sort', 16, 2.2)}Navrch</button><button class="pill" data-act="tobottom">${svg('sort', 16, 2.2)}Naspodok</button></div>` : ''}
+      ${!isNew && !isPlan && canOrder() ? `<div class="mvrow"><button class="pill" data-act="totop">${svg('sort', 16, 2.2)}Navrch</button><button class="pill" data-act="tobottom">${svg('sort', 16, 2.2)}Naspodok</button></div>` : ''}
       ${!isNew ? `<button class="del" data-act="del">Zmazať</button>` : ''}
     </div></div></div>`;
   const ta = $('#zt'); ta.addEventListener('input', () => { sheet.text = ta.value; });
+  const zh = $('#zh'); if (zh) zh.addEventListener('input', () => { sheet.time = zh.value; });
+  const zd = $('#zd'); if (zd) {
+    zd.addEventListener('change', () => { sheet.date = zd.value; syncDate(); });
+    zd.addEventListener('click', () => { try { zd.showPicker(); } catch (e) {} });
+  }
   const zn = $('#zn'); if (zn) zn.addEventListener('input', () => { sheet.note = zn.value; });
   growAll(el);
   el.querySelector('.sheet').scrollTop = pos;
@@ -605,14 +784,15 @@ function bindSwipe(sh) {
 }
 function dismissSheet() {
   const s = sheet; if (!s) return;
+  if (s.mode === 'pick') return closeSheet();
   const changed = s.mode === 'new'
     ? !!((s.text || '').trim() || (s.note || '').trim() || s.add.length)
-    : JSON.stringify([s.text, s.format, s.note || '', s.keep, s.add.length, s.topics]) !== s.orig;
+    : sig(s) !== s.orig;
   if (!changed) return closeSheet();
-  const ok = (s.text || '').trim() && (s.type === 'uspech' || s.format);
+  const ok = (s.text || '').trim() && (s.type === 'uspech' || (s.type === 'plan' ? s.day !== '' : s.format));
   if (ok) return save();
   const sh = $('#sheet .sheet'); if (sh) sh.style.transform = '';
-  toast(!(s.text || '').trim() ? (s.type === 'tvorba' ? 'Daj textu názov alebo ťukni Zrušiť' : 'Napíš text alebo ťukni Zrušiť') : 'Vyber formát alebo ťukni Zrušiť');
+  toast(!(s.text || '').trim() ? (s.type === 'tvorba' ? 'Daj textu názov alebo ťukni Zrušiť' : 'Napíš text alebo ťukni Zrušiť') : (s.type === 'plan' ? 'Vyber deň alebo ťukni Zrušiť' : 'Vyber formát alebo ťukni Zrušiť'));
 }
 
 function shrink(file) {
@@ -632,7 +812,8 @@ function shrink(file) {
 async function save() {
   const s = sheet; const text = (s.text || '').trim();
   if (!text) { toast(s.type === 'tvorba' ? 'Daj textu názov' : 'Najprv niečo napíš'); return; }
-  if (s.type !== 'uspech' && !s.format) { toast('Vyber formát'); return; }
+  if (s.type === 'plan' && s.day === '') { toast('Vyber deň'); return; }
+  if (s.type !== 'uspech' && s.type !== 'plan' && !s.format) { toast('Vyber formát'); return; }
   const btn = document.querySelector('[data-act="save"]'); btn.disabled = true; btn.textContent = 'Ukladám…';
   try {
     if (s.type === 'tvorba') {
@@ -649,14 +830,20 @@ async function save() {
       if (s.mode === 'new') { const ta = $('#vt'); if (ta) ta.focus(); }
       return;
     }
+    if (s.type === 'plan') {
+      const j = await api({action: s.mode === 'new' ? 'add' : 'update', type: 'plan', id: s.id, day: +s.day, time: s.time, text, note: (s.note || '').trim(), author: cfg.author});
+      data.plan = s.mode === 'new' ? [...data.plan, j.item] : data.plan.map(x => x.id === s.id ? j.item : x);
+      put(LS.cache, data); closeSheet(); render(); toast('Uložené'); return;
+    }
+    const date = s.type === 'napad' && canPlan() ? s.date : undefined;
     if (s.mode === 'new') {
-      const j = await api({action: 'add', type: s.type, order: topOrder(s.type), text, format: s.format || '', note: s.note || '', topics: s.type === 'uspech' ? undefined : s.topics, author: cfg.author, images: s.add});
+      const j = await api({action: 'add', type: s.type, date, order: topOrder(s.type), text, format: s.format || '', note: s.note || '', topics: s.type === 'uspech' ? undefined : s.topics, author: cfg.author, images: s.add});
       data[s.type].push(j.item);
     } else {
-      const j = await api({action: 'update', type: s.type, id: s.id, text, format: s.format, note: s.type === 'uspech' ? undefined : (s.note || ''), topics: s.type === 'uspech' ? undefined : s.topics, keepImages: s.type === 'uspech' ? s.keep : undefined, images: s.add});
+      const j = await api({action: 'update', type: s.type, id: s.id, date, text, format: s.format, note: s.type === 'uspech' ? undefined : (s.note || ''), topics: s.type === 'uspech' ? undefined : s.topics, keepImages: s.type === 'uspech' ? s.keep : undefined, images: s.add});
       data[s.type] = data[s.type].map(x => x.id === s.id ? j.item : x);
     }
-    put(LS.cache, data); ui.tab = s.type; closeSheet(); render(); toast('Uložené');
+    put(LS.cache, data); ui.tab = s.type === 'napad' ? s.back : s.type; closeSheet(); render(); toast('Uložené');
   } catch (e) { btn.disabled = false; btn.textContent = 'Uložiť'; toast('Neuložilo sa: ' + e.message); }
 }
 
@@ -721,8 +908,16 @@ document.addEventListener('click', e => {
   if (d.act === 'newtext') return openSheet({mode: 'new', type: 'tvorba', format: '', text: '', keep: [], add: []});
   if (d.filter) { ui[d.filter] = d.val; return render(); }
   if (d.done) return toggleDone(d.done);
-  if (d.act === 'new') return openSheet({mode: 'new', type: ui.tab, format: '', text: '', keep: [], add: []});
-  if (d.edit) { const x = data[d.edit].find(n => n.id === d.id); if (x) openSheet({mode: 'edit', type: d.edit, id: x.id, format: x.format || '', topics: [...(x.topics || [])], text: x.text, note: x.note || '', keep: [...(x.images || [])], add: []}); return; }
+  if (d.act === 'moreweeks') { ui.weeks += 4; return render(); }
+  if (d.act === 'newplan') return ruleSheet();
+  if (d.ruleEdit) return ruleSheet(data.plan.find(r => r.id === d.ruleEdit));
+  if (d.slot) return openPicker(d.slot, d.rule);
+  if (d.assign) return setDate(d.assign, d.day);
+  if (d.act === 'newonday') { const p = sheet; closeSheet(); return openSheet({mode: 'new', type: 'napad', fixed: true, format: p.format, date: p.date, text: '', keep: [], add: []}); }
+  if (d.date && sheet) { sheet.date = sheet.date === d.date ? '' : d.date; return syncDate(); }
+  if (d.wday !== undefined && sheet) { sheet.day = d.wday; return drawSheet(); }
+  if (d.act === 'new') return openSheet({mode: 'new', type: ui.tab === 'plan' ? 'napad' : ui.tab, format: '', text: '', keep: [], add: []});
+  if (d.edit) { const x = data[d.edit].find(n => n.id === d.id); if (x) openSheet({mode: 'edit', type: d.edit, id: x.id, format: x.format || '', topics: [...(x.topics || [])], text: x.text, note: x.note || '', date: x.date || '', keep: [...(x.images || [])], add: []}); return; }
   if (d.type && sheet) { sheet.type = d.type; if (!FORMATS[d.type] || !FORMATS[d.type].some(f => f[0] === sheet.format)) sheet.format = ''; return drawSheet(); }
   if (d.format && sheet) { sheet.format = d.format; return drawSheet(); }
   if (d.topic && sheet) { const t = sheet.topics; const i = t.indexOf(d.topic); if (i < 0) t.push(d.topic); else t.splice(i, 1); return drawSheet(); }
